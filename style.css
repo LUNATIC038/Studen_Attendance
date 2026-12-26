@@ -1,0 +1,929 @@
+/* ===== 1. ตัวแปรสี (Design tokens): ธีมมืดเป็นค่าเริ่มต้น / ธีมสว่างใช้ data-theme="light" ===== */
+:root {
+  --bg: #0b1222;
+  --sf: #151f35;
+  --sf2: #1b2740;
+  --line: #26324d;
+  --tx: #e7ecf6;
+  --mute: #8b97b1;
+  --teal: #4f8cff;
+  --tealt: #1b2c52;
+  --grn: #10b981;
+  --grnt: #0f3a30;
+  --red: #ef4444;
+  --redt: #3a1c24;
+  --gold: #f59e0b;
+  --goldt: #3b2e12;
+  --blu: #3b82f6;
+  --pur: #8b5cf6;
+  --org: #f59e0b;
+  --cyn: #22d3ee;
+  --onc: #06101f;
+  --ink: #e7ecf6;
+  color-scheme: dark;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+:root[data-theme="light"] {
+  --cyn: #0891b2;
+  --bg: #eef2f9;
+  --sf: #fff;
+  --sf2: #f4f7fc;
+  --line: #dbe2ef;
+  --tx: #111b33;
+  --mute: #5a6682;
+  --teal: #2563eb;
+  --tealt: #e3ecff;
+  --grn: #059669;
+  --grnt: #d9f5ea;
+  --red: #dc2626;
+  --redt: #fde3e3;
+  --gold: #c2710c;
+  --goldt: #fdf0d2;
+  --onc: #fff;
+  --ink: #111b33;
+  color-scheme: light;
+}
+/* ===== 2. พื้นฐานทั่วไป (reset, ฟอนต์, focus) ===== */
+* {
+  box-sizing: inherit;
+}
+[hidden] {
+  display: none !important;
+}
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--tx);
+  font:
+    400 16px/1.6 "Noto Sans Lao",
+    system-ui,
+    sans-serif;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 700;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+/* ===== 3. หัวเว็บ (header) + เมนูแท็บ (nav)  — .w คือกรอบกว้างสูงสุด 1180px ===== */
+.w {
+  max-width: 1180px;
+  margin-left: auto;
+  margin-right: auto;
+  width: calc(100% - 2 * clamp(12px, 3vw, 32px));
+}
+header {
+  margin-top: 16px;
+  border-radius: 16px;
+  padding: 16px 20px;
+  background: linear-gradient(100deg, #243f9e, #4a2a9a 70%, #5b2aa6);
+  color: #fff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.logo {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.16);
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+}
+.ttl {
+  font-size: clamp(18px, 2.6vw, 24px);
+  line-height: 1.4;
+}
+.sub {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: #d8defa;
+}
+.badge {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 99px;
+  padding: 1px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-right: 6px;
+}
+.acts {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.acts button {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #fff;
+  border-radius: 99px;
+  padding: 7px 16px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 14px;
+}
+.acts button:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+nav {
+  display: flex;
+  gap: 6px;
+  margin: 14px auto 0;
+  flex-wrap: wrap;
+  align-items: center;
+}
+nav a {
+  color: var(--mute);
+  text-decoration: none;
+  padding: 7px 20px;
+  border-radius: 99px;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--sf);
+}
+nav a:hover {
+  color: var(--tx);
+}
+nav a[aria-current="page"] {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--onc);
+}
+/* ===== 4. โครงหน้า (view) + การ์ดพื้นฐาน ===== */
+main {
+  padding: 16px 0 100px;
+}
+.view {
+  display: none;
+}
+.view.on {
+  display: block;
+}
+.card {
+  background: var(--sf);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.pad {
+  padding: 18px;
+}
+.card h2 {
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+/* ===== 5. Dashboard: KPI, เป้าหมายการเข้าเรียน, Insights, กราฟ, ตารางสถานะ ===== */
+.kpis,
+.sum {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.kpi,
+.sum div {
+  background: var(--sf);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--c);
+  border-radius: 12px;
+  padding: 12px 18px;
+}
+.kpi span,
+.sum span {
+  color: var(--mute);
+  font-size: 14px;
+  display: block;
+}
+.kpi b,
+.sum b {
+  display: block;
+  font-size: 28px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.sum {
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+}
+.two {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.gh {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: start;
+  flex-wrap: wrap;
+}
+.pill {
+  background: var(--sf2);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 6px 14px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  display: inline-block;
+}
+.ghost {
+  background: var(--sf2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 6px 14px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  display: inline-block;
+  height: 45px;
+}
+label.ghost {
+  display: inline-flex;
+  align-items: center;
+}
+.pill:hover,
+.ghost:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.ge {
+  display: flex;
+  gap: 8px;
+  margin: 6px 0 10px;
+}
+.ge input {
+  width: 90px;
+}
+.gl {
+  display: flex;
+  justify-content: space-between;
+  color: var(--mute);
+  font-size: 14px;
+  margin-top: 6px;
+}
+.gl b {
+  color: var(--tx);
+}
+.gbar {
+  position: relative;
+  height: 14px;
+  background: var(--sf2);
+  border-radius: 7px;
+  margin: 8px 0 12px;
+}
+.gbar i {
+  display: block;
+  height: 100%;
+  border-radius: 7px;
+  transition: width 0.6s;
+}
+.gbar u {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 3px;
+  background: var(--tx);
+  border-radius: 2px;
+}
+.okt {
+  color: var(--grn);
+  font-weight: 600;
+  margin: 0;
+}
+.badt {
+  color: var(--red);
+  font-weight: 600;
+  margin: 0;
+}
+.ins {
+  background: var(--sf2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-top: 10px;
+}
+.ins small {
+  display: block;
+  color: var(--mute);
+}
+.viz {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+.vbox {
+  background: var(--sf2);
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+}
+.vbox h3 {
+  font-size: 14px;
+  color: var(--mute);
+  margin-bottom: 10px;
+}
+.bars {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  height: 150px;
+  justify-content: space-around;
+}
+.bc {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--mute);
+}
+.bc i {
+  width: min(34px, 70%);
+  border-radius: 6px 6px 0 0;
+  display: block;
+}
+.donut {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  margin: 6px auto 12px;
+  background: conic-gradient(var(--grn) calc(var(--p) * 1%), var(--red) 0);
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+.donut::before {
+  content: "";
+  position: absolute;
+  inset: 16px;
+  border-radius: 50%;
+  background: var(--sf2);
+}
+.donut b {
+  position: relative;
+  font-size: 20px;
+}
+.leg {
+  display: flex;
+  gap: 8px 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--mute);
+}
+.leg i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+.wrap {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 560px;
+}
+.mini {
+  min-width: 0;
+}
+th {
+  font-size: 14px;
+  color: var(--mute);
+  text-align: left;
+  padding: 10px 12px;
+  background: var(--sf2);
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--line);
+}
+tbody tr:hover {
+  background: var(--sf2);
+}
+.bd {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: 99px;
+}
+.bd.ok {
+  background: var(--grnt);
+  color: var(--grn);
+}
+.bd.bad {
+  background: var(--redt);
+  color: var(--red);
+}
+.bd.mid {
+  background: var(--goldt);
+  color: var(--gold);
+}
+/* ===== 6. หน้าเช็คชื่อ (ปุ่มสถานะ, progress bar) และหน้าคะแนน (ตาราง, เกรด, กราฟ) ===== */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: space-between;
+  align-items: end;
+  margin-bottom: 16px;
+}
+.top h2 {
+  font-size: clamp(20px, 3vw, 26px);
+}
+.top p {
+  margin: 0;
+  color: var(--mute);
+}
+.pick {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+select,
+input,
+.fb input {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--sf2);
+}
+select:hover,
+input:hover {
+  border-color: var(--teal);
+}
+.fb {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.fb input {
+  flex: 1;
+  min-width: 190px;
+}
+.bar {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+  background: var(--sf2);
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px 18px;
+  align-items: center;
+  padding: 14px 18px;
+  border-top: 1px solid var(--line);
+}
+.row:first-of-type {
+  border-top: 0;
+}
+.row:hover {
+  background: var(--sf2);
+}
+.nm b {
+  display: block;
+  font-size: 17px;
+}
+.nm small {
+  color: var(--mute);
+}
+.rowact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.seg {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.iconbtns {
+  display: flex;
+  gap: 4px;
+}
+.iconbtn {
+  border: 1px solid var(--line);
+  background: var(--sf2);
+  border-radius: 99px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 0;
+}
+.iconbtn:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.iconbtn.del:hover {
+  border-color: var(--red);
+  color: var(--red);
+  background: var(--redt);
+}
+.seg button {
+  border: 1px solid var(--line);
+  background: var(--sf2);
+  border-radius: 99px;
+  padding: 6px 15px;
+  min-width: 64px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--mute);
+}
+.seg .p:hover {
+  border-color: var(--grn);
+  color: var(--grn);
+}
+.seg .l:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.seg .a:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+.seg .e:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.seg button[aria-pressed="true"] {
+  color: var(--onc);
+  border-color: transparent;
+}
+.seg button[aria-pressed="true"]::before {
+  content: "✓ ";
+}
+.seg .p[aria-pressed="true"] {
+  background: var(--grn);
+}
+.seg .l[aria-pressed="true"] {
+  background: var(--gold);
+}
+.seg .a[aria-pressed="true"] {
+  background: var(--red);
+}
+.seg .e[aria-pressed="true"] {
+  background: var(--teal);
+}
+.pg {
+  height: 10px;
+  background: var(--sf2);
+  border-radius: 5px;
+  overflow: hidden;
+  margin: 7px 0 3px;
+  max-width: 300px;
+}
+.pg i {
+  display: block;
+  height: 100%;
+  background: var(--teal);
+  border-radius: 5px;
+  transform-origin: left;
+  animation: fill 0.9s ease-out both;
+}
+.pg.warn i,
+.pg.out i {
+  background: repeating-linear-gradient(45deg, var(--red) 0 8px, #f2776f 8px 16px);
+}
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+.tg {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 1px 10px;
+  border-radius: 99px;
+  background: var(--red);
+  color: #fff;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+.row.warn,
+.row.out {
+  background: var(--redt);
+  box-shadow: inset 5px 0 var(--red);
+}
+td input {
+  width: 76px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  padding: 7px;
+}
+td input:focus {
+  border-color: var(--teal);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--tealt);
+}
+td input.bad {
+  border-color: var(--red);
+  background: var(--redt);
+}
+.tot {
+  font-size: 19px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.g {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 32px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+.gA,
+.gB {
+  background: var(--grnt);
+  color: var(--grn);
+}
+.gC {
+  background: var(--goldt);
+  color: var(--gold);
+}
+.gD,
+.gF {
+  background: var(--redt);
+  color: var(--red);
+}
+.hint {
+  padding: 12px 18px;
+  color: var(--mute);
+  font-size: 14px;
+  border-top: 1px solid var(--line);
+}
+.charts {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.charts .card {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+}
+.hb {
+  display: grid;
+  grid-template-columns: 110px 1fr 46px;
+  gap: 10px;
+  align-items: center;
+  margin: 10px 0;
+  font-size: 14px;
+}
+.hb span:nth-child(2) {
+  height: 12px;
+  background: var(--sf2);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.hb i {
+  display: block;
+  height: 100%;
+  background: var(--teal);
+  border-radius: 6px;
+}
+.vb {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  flex: 1;
+  min-height: 140px;
+  margin-top: auto;
+  padding-top: 12px;
+}
+.vb div {
+  flex: 1;
+  text-align: center;
+  font-size: 14px;
+  color: var(--mute);
+}
+.vb i {
+  display: block;
+  border-radius: 8px 8px 0 0;
+  margin: 3px 0 5px;
+  min-height: 3px;
+}
+#sbody .g,
+#shead + tbody .g {
+  width: 30px;
+  height: 26px;
+  font-size: 13px;
+  margin-left: 8px;
+}
+.fbact {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+.pick select {
+  max-width: 100%;
+}
+dialog[data-mode="import"] .only-export,
+dialog[data-mode="export"] .only-import {
+  display: none;
+}
+/* ===== 7. แถบบันทึกด้านล่าง, Toast, หน้าต่าง CSV ===== */
+.foot {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--sf);
+  background: color-mix(in srgb, var(--sf) 90%, transparent);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--line);
+  padding: 12px clamp(16px, 4vw, 40px) calc(12px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  z-index: 5;
+}
+.foot .pri {
+  flex-shrink: 0;
+}
+.foot span {
+  color: var(--mute);
+}
+.pri {
+  background: var(--teal);
+  color: var(--onc);
+  border: 0;
+  border-radius: 99px;
+  padding: 9px 24px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pri:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+.pri:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.toast {
+  position: fixed;
+  bottom: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--tx);
+  color: var(--bg);
+  padding: 10px 20px;
+  border-radius: 99px;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+  z-index: 9;
+}
+.toast.on {
+  opacity: 1;
+}
+dialog {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--sf);
+  color: var(--tx);
+  width: min(560px, 92vw);
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow-y: auto;
+  padding: 22px;
+}
+dialog::backdrop {
+  background: rgba(5, 9, 20, 0.6);
+}
+dialog textarea {
+  width: 100%;
+  height: 170px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--sf2);
+  color: var(--tx);
+  padding: 10px;
+  font:
+    14px/1.5 ui-monospace,
+    monospace;
+}
+.dr {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  align-items: center;
+}
+.formg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 12px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+.field.full {
+  grid-column: 1 / -1;
+}
+.field span {
+  color: var(--mute);
+  font-weight: 600;
+}
+.field input,
+.field select {
+  width: 100%;
+  font-size: 16px;
+}
+.serr {
+  color: var(--red);
+  font-size: 14px;
+  margin: 8px 0 0;
+  min-height: 1.2em;
+}
+.danger {
+  background: var(--redt);
+  border: 1px solid var(--red);
+  color: var(--red);
+  border-radius: 99px;
+  padding: 8px 18px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 14px;
+}
+.danger:hover {
+  background: var(--red);
+  color: #fff;
+}
+/* ===== 8. หน้าจอเล็ก (มือถือ / แบ่งครึ่งจอ / iPad แนวตั้ง) + ลดการเคลื่อนไหว ===== */
+@media (max-width: 1000px) {
+  .two,
+  .charts {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 800px) {
+  .viz,
+  .formg {
+    grid-template-columns: 1fr;
+  }
+  .seg button {
+    min-width: 0;
+    padding: 6px 11px;
+  }
+  .row {
+    grid-template-columns: 1fr;
+  }
+  .fbact {
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
