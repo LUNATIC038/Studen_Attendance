@@ -1335,3 +1335,65 @@ dialog textarea {
   margin-top: 2px;
   color: var(--mute);
 }
+
+/* มือถือ: ทำตารางสรุปและวันขาดให้อ่านง่ายขึ้น */
+@media (max-width: 720px) {
+  main.w:has(#absence.on) {
+    max-width: calc(100% - 24px);
+    width: calc(100% - 24px);
+  }
+
+  #absence .abs table {
+    min-width: 640px;
+    table-layout: auto;
+  }
+
+  #absenceHead th,
+  #absenceBody td {
+    font-size: 13px;
+    padding: 10px 8px;
+  }
+
+  #absenceHead th:first-child,
+  #absenceBody td:first-child {
+    width: 168px;
+    min-width: 168px;
+    max-width: 168px;
+    white-space: normal;
+    overflow: visible;
+  }
+
+  #absenceBody td:first-child b {
+    display: block;
+    line-height: 1.3;
+  }
+
+  #absenceBody td:first-child .tg {
+    display: inline-block;
+    margin: 4px 0 2px;
+    font-size: 11px;
+    padding: 1px 7px;
+  }
+
+  #summary table {
+    min-width: 560px;
+  }
+
+  #summary th,
+  #summary td {
+    font-size: 13px;
+    padding: 9px 8px;
+  }
+
+  #summary td:nth-child(2) small {
+    display: none;
+  }
+
+  #sbody .g,
+  #shead + tbody .g {
+    width: 26px;
+    height: 24px;
+    font-size: 12px;
+    margin-left: 5px;
+  }
+}
