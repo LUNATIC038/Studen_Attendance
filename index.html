@@ -7,10 +7,7 @@
       name="claude:search"
       content="A dark-mode Lao student attendance and score dashboard (2026 Smart Edition). Shows overall attendance rate, students at risk of losing exam eligibility, class average, an attendance goal bar, auto-generated insights, subject charts and a donut chart; plus pages to mark attendance, enter grades, search and filter, and import or export CSV. Blue-purple gradient header, day and night modes."
     />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1, viewport-fit=cover"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;600;700&display=swap"
@@ -25,8 +22,8 @@
         <div>
           <h1 class="ttl">ລະບົບຕິດຕາມການເຂົ້າຮຽນ ແລະ ຄະແນນນັກສຶກສາ</h1>
           <p class="sub">
-            <span class="badge">2026 Smart Edition</span>ບັນທຶກການມາຮຽນ,
-            ຄະແນນເກັບ ແລະ ແຈ້ງເຕືອນຂາດຮຽນ
+            <span class="badge">2026 Smart Edition</span>ບັນທຶກການມາຮຽນ, ຄະແນນເກັບ ແລະ
+            ແຈ້ງເຕືອນຂາດຮຽນ
           </p>
         </div>
       </div>
@@ -35,10 +32,17 @@
         ><button id="theme" type="button">☀️ ໂໝດກາງເວັນ</button>
       </div>
     </header>
-    <!-- เมนูสลับหน้า (ใช้ # ใน URL: #dashboard, #attendance, #grades, #summary) -->
+    <!-- เมนูสลับหน้า + ปุ่มจัดการข้อมูล (ใช้ # ใน URL: #dashboard, #attendance, #grades, #summary) -->
     <nav class="w" aria-label="ເມນູຫຼັກ">
-      <a href="#dashboard">ພາບລວມ</a><a href="#attendance">ການເຂົ້າຮຽນ</a
-      ><a href="#grades">ຄະແນນ</a><a href="#summary">ສະຫຼຸບຄະແນນ</a>
+      <div class="navlinks">
+        <a href="#dashboard">ພາບລວມ</a><a href="#attendance">ການເຂົ້າຮຽນ</a
+        ><a href="#grades">ຄະແນນ</a><a href="#summary">ສະຫຼຸບຄະແນນ</a>
+      </div>
+      <div class="fbact">
+        <button class="ghost accent" id="addStu" type="button">➕ ເພີ່ມນັກສຶກສາ</button
+        ><button class="ghost" id="csvImport" type="button">📥 Import CSV</button
+        ><button class="ghost" id="csvExport" type="button">📤 Export CSV</button>
+      </div>
     </nav>
     <main class="w">
       <!-- หน้า 1: ພາບລວມ (Dashboard) — JavaScript เติมข้อมูลลงในแต่ละกล่อง -->
@@ -87,15 +91,6 @@
           <option value="a">ຂາດຮຽນ</option>
           <option value="e">ລາ</option>
         </select>
-        <div class="fbact">
-          <button class="ghost" id="addStu" type="button">
-            ➕ ເພີ່ມນັກສຶກສາ</button
-          ><button class="ghost" id="csvImport" type="button">
-            📥 Import CSV</button
-          ><button class="ghost" id="csvExport" type="button">
-            📤 Export CSV
-          </button>
-        </div>
       </div>
       <!-- หน้า 2: ການເຂົ້າຮຽນ (เช็คชื่อ) -->
       <section class="view" id="attendance">
@@ -105,19 +100,22 @@
             <p id="adate"></p>
           </div>
           <div class="pick">
-            <input type="date" id="dsel" aria-label="ວັນທີ" /><select
-              id="aper"
-              aria-label="ຄາບຮຽນ"
-            ></select>
+            <input type="date" id="dsel" aria-label="ວັນທີ" /><button
+              class="pill schedbtn"
+              id="schedBtn"
+              type="button"
+            >
+              📅 ຕາຕະລາງຮຽນ
+            </button>
           </div>
         </div>
+        <div class="schedbar" id="schedBar" aria-live="polite"></div>
+        <div class="sessbar" id="sessBar" role="group" aria-label="ເລືອກຊ່ວງເວລາຮຽນ"></div>
         <div class="sum" id="asum"></div>
         <div class="card">
           <div class="bar">
             <span id="aprog"></span
-            ><button class="ghost" id="allp" type="button">
-              ໝາຍມາຮຽນທັງໝົດ
-            </button>
+            ><button class="ghost" id="allp" type="button">ໝາຍມາຮຽນທັງໝົດ</button>
           </div>
           <div id="alist"></div>
         </div>
@@ -160,8 +158,7 @@
           </div>
           <div class="hint">
             ກອກໄດ້ບໍ່ເກີນຄະແນນເຕັມຂອງແຕ່ລະຊ່ອງ. ຄະແນນມາຮຽນ = ອັດຕາເຂົ້າຮຽນ × 20
-            ລະບົບຄິດໃຫ້ຈາກຂໍ້ມູນເຊັກຊື່. ເກຣດ: A ≥ 80 · B ≥ 70 · C ≥ 60 · D ≥ 50
-            · F &lt; 50
+            ລະບົບຄິດໃຫ້ຈາກຂໍ້ມູນເຊັກຊື່. ເກຣດ: A ≥ 80 · B ≥ 70 · C ≥ 60 · D ≥ 50 · F &lt; 50
           </div>
         </div>
       </section>
@@ -182,9 +179,8 @@
             </table>
           </div>
           <div class="hint">
-            ຄະແນນແຕ່ລະວິຊາ = ກິດຈະກຳ + ຄະແນນມາຮຽນ + ສອບກາງພາກ + ສອບທ້າຍພາກ (ເຕັມ
-            100). ອັນດັບຄິດຈາກຄະແນນສະເລ່ຍທຸກວິຊາ. ເກຣດ: A ≥ 80 · B ≥ 70 · C ≥ 60
-            · D ≥ 50 · F &lt; 50
+            ຄະແນນແຕ່ລະວິຊາ = ກິດຈະກຳ + ຄະແນນມາຮຽນ + ສອບກາງພາກ + ສອບທ້າຍພາກ (ເຕັມ 100).
+            ອັນດັບຄິດຈາກຄະແນນສະເລ່ຍທຸກວິຊາ. ເກຣດ: A ≥ 80 · B ≥ 70 · C ≥ 60 · D ≥ 50 · F &lt; 50
           </div>
         </div>
       </section>
@@ -197,23 +193,14 @@
     <!-- หน้าต่างนำเข้า/ส่งออก CSV -->
     <dialog id="dlg" data-mode="import">
       <h2 id="dtitle" style="font-size: 20px; margin-bottom: 6px"></h2>
-      <p
-        id="dhelp"
-        style="margin: 0 0 10px; color: var(--mute); font-size: 14px"
-      ></p>
+      <p id="dhelp" style="margin: 0 0 10px; color: var(--mute); font-size: 14px"></p>
       <textarea id="ta" aria-label="CSV"></textarea>
       <div class="dr">
         <button class="pri only-import" id="imp" type="button">ນຳເຂົ້າ</button
         ><label class="ghost only-import"
-          >ເລືອກໄຟລ໌<input
-            type="file"
-            id="fl"
-            accept=".csv,text/csv"
-            hidden /></label
+          >ເລືອກໄຟລ໌<input type="file" id="fl" accept=".csv,text/csv" hidden /></label
         ><button class="ghost only-export" id="cp" type="button">ສຳເນົາ</button
-        ><button class="ghost" id="cl" type="button" style="margin-left: auto">
-          ປິດ
-        </button>
+        ><button class="ghost" id="cl" type="button" style="margin-left: auto">ປິດ</button>
       </div>
     </dialog>
     <!-- หน้าต่างเพิ่ม/แก้ไขข้อมูลนักศึกษา -->
@@ -223,12 +210,7 @@
         <div class="formg">
           <label class="field full"
             ><span>ຊື່-ນາມສະກຸນ *</span>
-            <input
-              type="text"
-              id="sName"
-              required
-              placeholder="ເຊັ່ນ: ສົມຊາຍ ວົງສະຫວັນ"
-            />
+            <input type="text" id="sName" required placeholder="ເຊັ່ນ: ສົມຊາຍ ວົງສະຫວັນ" />
           </label>
           <label class="field"
             ><span>ລະຫັດນັກສຶກສາ *</span>
@@ -236,13 +218,7 @@
           </label>
           <label class="field"
             ><span>ຫ້ອງຮຽນ *</span>
-            <input
-              type="text"
-              id="sRoom"
-              list="roomList"
-              required
-              placeholder="ເຊັ່ນ: BCSP5B"
-            />
+            <input type="text" id="sRoom" list="roomList" required placeholder="ເຊັ່ນ: BCSP5B" />
             <datalist id="roomList"></datalist>
           </label>
           <label class="field"
@@ -261,36 +237,50 @@
           </label>
           <label class="field full"
             ><span>ສາຂາ</span>
-            <input
-              type="text"
-              id="sMajor"
-              placeholder="ເຊັ່ນ: ວິທະຍາສາດຄອມພິວເຕີ"
-            />
+            <input type="text" id="sMajor" placeholder="ເຊັ່ນ: ວິທະຍາສາດຄອມພິວເຕີ" />
           </label>
           <label class="field full"
             ><span>ພາກວິຊາ</span>
-            <input
-              type="text"
-              id="sDept"
-              placeholder="ເຊັ່ນ: ພາກວິຊາໄອທີ ແລະ ຄອມພິວເຕີ"
-            />
+            <input type="text" id="sDept" placeholder="ເຊັ່ນ: ພາກວິຊາໄອທີ ແລະ ຄອມພິວເຕີ" />
           </label>
         </div>
         <p class="serr" id="serr" role="alert"></p>
         <div class="dr">
           <button class="pri" type="submit">ບັນທຶກ</button
-          ><button class="danger" id="sdel" type="button" hidden>
-            🗑 ລຶບນັກສຶກສາ</button
-          ><button
-            class="ghost"
-            id="scl"
-            type="button"
-            style="margin-left: auto"
-          >
-            ປິດ
-          </button>
+          ><button class="danger" id="sdel" type="button" hidden>🗑 ລຶບນັກສຶກສາ</button
+          ><button class="ghost" id="scl" type="button" style="margin-left: auto">ປິດ</button>
         </div>
       </form>
+    </dialog>
+    <!-- หน้าต่างดู/แก้ไขตารางเรียน (เลือกทีละห้อง) -->
+    <dialog id="tdlg" class="tdlg">
+      <h2 style="font-size: 20px; margin-bottom: 6px">📅 ຕາຕະລາງຮຽນ</h2>
+      <p style="margin: 0 0 12px; color: var(--mute); font-size: 14px">
+        ເລືອກຫ້ອງ ແລະ ກຳນົດວິຊາແຕ່ລະວັນ (ວັນລະ 1 ວິຊາ · 08:30–10:00 ແລະ 10:15–11:30) ແລ້ວກົດບັນທຶກ
+      </p>
+      <div class="troombar">
+        <label class="field" style="flex: 1; min-width: 150px">
+          <span>ເລືອກຫ້ອງ</span>
+          <select id="troom" aria-label="ເລືອກຫ້ອງ"></select>
+        </label>
+        <button class="ghost" id="taddRoom" type="button">➕ ເພີ່ມຫ້ອງ</button>
+        <button class="iconbtn del tdelbtn" id="tdelRoom" type="button" title="ລຶບຫ້ອງນີ້" aria-label="ລຶບຫ້ອງນີ້">🗑</button>
+      </div>
+      <div class="wrap">
+        <table class="ttbl">
+          <thead>
+            <tr>
+              <th>ວັນ</th>
+              <th>ວິຊາ</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="dr">
+        <button class="pri" id="tsave" type="button">ບັນທຶກ</button
+        ><button class="ghost" id="tcl" type="button" style="margin-left: auto">ປິດ</button>
+      </div>
     </dialog>
     <div class="toast" id="toast" role="status"></div>
     <script src="script.js"></script>

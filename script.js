@@ -26,8 +26,14 @@ const TERM_DAYS = 40; // จำนวนวันเรียนทั้งภ�
 const STORAGE_KEY = "sit-v6";
 const PREFS_KEY = "sit-prefs";
 
-// ตารางเรียนตามวัน (0=อาทิตย์, 1=จันทร์, ..., 6=เสาร์) — วันละ 1 วิชา แยกตามห้อง
-const SCHEDULE = {
+const DAY_NAMES = ["ອາທິດ", "ຈັນ", "ອັງຄານ", "ພຸດ", "ພະຫັດ", "ສຸກ", "ເສົາ"];
+// วันละ 1 วิชา แบ่งเป็น 2 ช่วงเวลา (ขาด 1 ช่วง = 0.5 วัน, ขาด 2 ช่วง = 1 วัน)
+const SESSIONS = [
+  { key: "s1", short: "ຊົ່ວໂມງ 1", label: "08:30–10:00" },
+  { key: "s2", short: "ຊົ່ວໂມງ 2", label: "10:15–11:30" },
+];
+// ตารางเรียนเริ่มต้นตามวัน (0=อาทิตย์, 1=จันทร์, ..., 6=เสาร์) — วันละ 1 วิชา แยกตามห้อง
+const DEFAULT_SCHEDULE = {
   0: { BCSP5B: null, BCSP5C: null },
   1: { BCSP5B: SUBJECTS[0], BCSP5C: null },
   2: { BCSP5B: SUBJECTS[1], BCSP5C: SUBJECTS[0] },
@@ -36,6 +42,7 @@ const SCHEDULE = {
   5: { BCSP5B: SUBJECTS[4], BCSP5C: SUBJECTS[3] },
   6: { BCSP5B: null, BCSP5C: null },
 };
+let SCHEDULE = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
 
 // สถานะการเข้าเรียน (key ใช้เป็นชื่อคลาส CSS ของปุ่มด้วย)
 const STATUSES = [
@@ -192,6 +199,7 @@ const students = [
 /* ---------- 3. สถานะและการบันทึก (State) ---------- */
 
 let currentDate = todayString(); // วันที่ที่กำลังเช็คชื่อ (รูปแบบ 2026-12-21)
+let currentSession = "s1"; // ช่วงเวลาที่กำลังเช็คชื่อ: s1 (08:30–10:00) หรือ s2 (10:15–11:30)
 let subjectIndex = 0; // วิชาที่เลือกในหน้าคะแนน
 let invalidInputs = 0; // จำนวนช่องคะแนนที่กรอกผิด
 let hasUnsaved = false; // มีการแก้ไขที่ยังไม่กดบันทึกหรือไม่
@@ -217,7 +225,18 @@ function loadData() {
         })),
       );
       history = saved.history || {};
+      // แปลงข้อมูลเก่า (ถ้าเคยเก็บเป็น "p" รายวัน) ให้รองรับ 2 ช่วงเวลาอัตโนมัติ
+      for (const date of Object.keys(history)) {
+        const day = history[date] || {};
+        for (const id of Object.keys(day)) {
+          if (typeof day[id] === "string") {
+            const v = day[id];
+            day[id] = { s1: v, s2: v };
+          }
+        }
+      }
       goal = saved.goal || goal;
+      if (saved.schedule) SCHEDULE = saved.schedule;
     }
   } catch (error) {
     /* อ่านไม่ได้ ก็ใช้ข้อมูลตัวอย่างต่อไป */
@@ -225,28 +244,50 @@ function loadData() {
 }
 
 function saveData() {
-  // ลบวันที่ที่ไม่มีข้อมูลทิ้งก่อนบันทึก
+  // ลบข้อมูลว่าง/วันที่ที่ไม่มีข้อมูลทิ้งก่อนบันทึก
   for (const date of Object.keys(history)) {
-    if (Object.keys(history[date]).length === 0) delete history[date];
+    const day = history[date];
+    for (const id of Object.keys(day)) {
+      if (day[id] && typeof day[id] === "object" && Object.keys(day[id]).length === 0) {
+        delete day[id];
+      }
+    }
+    if (Object.keys(day).length === 0) delete history[date];
   }
   try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify({ students, history, goal }),
-    );
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ students, history, goal, schedule: SCHEDULE }));
     return true;
   } catch (error) {
     return false;
   }
 }
 
+let autoSaveTimer = null;
+
+function formatTimeNow() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
 function markChanged() {
   hasUnsaved = true;
-  $("#save").disabled = invalidInputs > 0;
-  $("#fmsg").textContent =
-    invalidInputs > 0
-      ? "ມີຄະແນນທີ່ບໍ່ຖືກຕ້ອງ ກວດຊ່ອງສີແດງ"
-      : "ມີການປ່ຽນແປງທີ່ຍັງບໍ່ໄດ້ບັນທຶກ";
+  clearTimeout(autoSaveTimer);
+  if (invalidInputs > 0) {
+    $("#save").disabled = true;
+    $("#fmsg").textContent = "ມີຄະແນນທີ່ບໍ່ຖືກຕ້ອງ ກວດຊ່ອງສີແດງ";
+    return;
+  }
+  $("#save").disabled = false;
+  $("#fmsg").textContent = "ກຳລັງບັນທຶກ...";
+  // Auto-save อัตโนมัติหลังแก้ไข 350ms ป้องกันลืมกดบันทึก
+  autoSaveTimer = setTimeout(() => {
+    const ok = saveData();
+    hasUnsaved = !ok;
+    $("#save").disabled = ok;
+    $("#fmsg").textContent = ok
+      ? `ບັນທຶກອັດຕະໂນມັດແລ້ວ ✓ (${formatTimeNow()})`
+      : "ບັນທຶກອັດຕະໂນມັດບໍ່ສຳເລັດ";
+  }, 350);
 }
 
 /* ---------- 4. ฟังก์ชันช่วย (Helpers) ---------- */
@@ -254,18 +295,11 @@ function markChanged() {
 const $ = (selector) => document.querySelector(selector);
 // โหมด "ເຊື່ອງຕົວເລກ": แทนตัวเลขด้วย ###### (ใช้ครอบทุกจุดที่แสดงตัวเลขข้อมูล)
 const mask = (value) => (prefs.hide ? "######" : value);
-const sum = (numbers) =>
-  numbers.reduce((total, n) => total + (Number(n) || 0), 0);
+const sum = (numbers) => numbers.reduce((total, n) => total + (Number(n) || 0), 0);
 
 // ป้องกันข้อความ (เช่นชื่อจาก CSV) ที่มีอักขระ HTML พิเศษ
 function esc(text) {
-  const map = {
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
-  };
+  const map = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   return String(text).replace(/[&<>"']/g, (char) => map[char]);
 }
 
@@ -288,15 +322,42 @@ const gradeOf = (total) => GRADES.find(([min]) => total >= min)[1];
 const attendancePoints = (student) =>
   Math.round((attendanceRate(student) / 100) * ATTENDANCE_POINTS);
 // คะแนนรวมของวิชา k = คะแนนกิจกรรมที่ครูกรอก + คะแนนมาเรียน
-const subjectTotal = (student, k) =>
-  sum(student.scores[k]) + attendancePoints(student);
+const subjectTotal = (student, k) => sum(student.scores[k]) + attendancePoints(student);
 const totalScore = (student) => subjectTotal(student, subjectIndex);
-const statusOf = (student) => (history[currentDate] || {})[student.id];
+const fmtDays = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
+const statusBySession = (student, sess = currentSession, date = currentDate) => {
+  const entry = (history[date] || {})[student.id];
+  if (!entry) return undefined;
+  return typeof entry === "string" ? entry : entry[sess];
+};
+const statusOf = (student) => statusBySession(student, currentSession, currentDate);
+function setSessionStatus(studentId, status, sess = currentSession, date = currentDate) {
+  const day = (history[date] ||= {});
+  let entry = day[studentId];
+  if (typeof entry === "string") entry = { s1: entry, s2: entry };
+  if (!entry) entry = {};
+  if (!status) delete entry[sess];
+  else entry[sess] = status;
+  if (Object.keys(entry).length === 0) delete day[studentId];
+  else day[studentId] = entry;
+}
 
-// ขาดสะสม = ขาดก่อนใช้ระบบ + จำนวนวันที่ถูกบันทึกว่า "ขาด"
-const totalAbsent = (student) =>
-  student.absentBefore +
-  Object.values(history).filter((day) => day[student.id] === "a").length;
+// ขาดสะสม = ขาดก่อนใช้ระบบ + (จำนวนช่วงที่ขาด × 0.5 วัน) เพราะวันหนึ่งมี 2 ช่วงเวลา
+const totalAbsent = (student) => {
+  let missed = 0;
+  for (const day of Object.values(history)) {
+    const entry = day[student.id];
+    if (!entry) continue;
+    if (typeof entry === "string") {
+      if (entry === "a") missed += 1;
+    } else {
+      for (const s of SESSIONS) {
+        if (entry[s.key] === "a") missed += 0.5;
+      }
+    }
+  }
+  return student.absentBefore + missed;
+};
 
 // รายชื่อที่ผ่านตัวกรอง (ค้นหา / ห้อง / สถานะ)
 function getVisibleStudents() {
@@ -322,14 +383,12 @@ function getVisibleStudents() {
 function fillRoomFilter() {
   const select = $("#fc");
   const previous = select.value;
-  const rooms = [...new Set(students.map((s) => s.room).filter(Boolean))];
+  const rooms = getAllRooms();
   select.innerHTML =
-    '<option value="">ທຸກຫ້ອງ</option>' +
-    rooms.map((r) => `<option>${esc(r)}</option>`).join("");
+    '<option value="">ທຸກຫ້ອງ</option>' + rooms.map((r) => `<option>${esc(r)}</option>`).join("");
   select.value = rooms.includes(previous) ? previous : "";
   const list = $("#roomList");
-  if (list)
-    list.innerHTML = rooms.map((r) => `<option value="${esc(r)}">`).join("");
+  if (list) list.innerHTML = rooms.map((r) => `<option value="${esc(r)}">`).join("");
 }
 
 function studentMeta(student) {
@@ -341,25 +400,174 @@ function studentMeta(student) {
 
 /* ---------- 5. หน้าเช็คชื่อ (Attendance) ---------- */
 
-function formatPeriodLabel(slot, room = $("#fc").value) {
-  if (room) return `${room}: ${slot[room] || "ບໍ່ມີຮຽນ"}`;
-  const active = Object.entries(slot).filter(([, subject]) => Boolean(subject));
-  if (active.length === 0) return "ບໍ່ມີຮຽນ";
-  if (active.length === 1) return `${active[0][0]}: ${active[0][1]}`;
-  return `ມີຮຽນ ${active.length} ຫ້ອງ (ເລືອກຫ້ອງ)`;
+function getAllRooms() {
+  const fromStudents = students.map((s) => s.room).filter(Boolean);
+  const fromSchedule = Object.values(SCHEDULE).flatMap((slot) => Object.keys(slot || {}));
+  return [...new Set([...fromStudents, ...fromSchedule])];
 }
 
+let schedExpanded = false; // พับ/กางรายการวิชาเมื่อมีหลายห้องในแถบ #schedBar
+
 function renderPeriodOptions() {
+  const bar = $("#schedBar");
+  if (!bar) return;
   const dayOfWeek = new Date(`${currentDate}T00:00:00`).getDay();
   const slot = SCHEDULE[dayOfWeek] || {};
-  const label = formatPeriodLabel(slot, $("#fc").value);
-  $("#aper").innerHTML = `<option value="0">${esc(label)}</option>`;
+  const selectedRoom = $("#fc").value;
+  const rooms = selectedRoom ? [selectedRoom] : getAllRooms();
+
+  if (!rooms.length) {
+    bar.innerHTML = '<div class="schedbar-row"><span class="snone">ບໍ່ມີຮຽນ</span></div>';
+    return;
+  }
+
+  const itemHtml = (room, isChip = false) => {
+    const subject = slot[room];
+    const body = `<b>${esc(room)}:</b> <span>${
+      subject ? esc(subject) : '<span class="snone">ບໍ່ມີຮຽນ</span>'
+    }</span>`;
+    if (selectedRoom) return `<span class="sitem static">${body}</span>`;
+    return `<button type="button" class="sitem${isChip ? " chip" : ""}" data-room="${esc(room)}" title="ກອງເບິ່ງຫ້ອງ ${esc(room)}">${body}</button>`;
+  };
+
+  // มี 1–2 ห้อง (หรือเลือกห้องเดียว): แสดงตรงๆ บรรทัดเดียว
+  if (selectedRoom || rooms.length <= 2) {
+    bar.innerHTML = `<div class="schedbar-row">${rooms.map((r) => itemHtml(r)).join("")}</div>`;
+    return;
+  }
+
+  // มี 3 ห้องขึ้นไป: สรุปบรรทัดเดียว + ปุ่มกางดูทั้งหมด (ไม่ล้นจอ)
+  const activeCount = rooms.filter((r) => Boolean(slot[r])).length;
+  bar.innerHTML =
+    `<div class="schedbar-head">
+      <span>📅 ມື້ນີ້ມີຮຽນ <b>${activeCount} / ${rooms.length}</b> ຫ້ອງ</span>
+      <button type="button" class="stoggle" id="stoggle" aria-expanded="${schedExpanded}">${
+        schedExpanded ? "ເຊື່ອງ ▴" : "ເບິ່ງທັງໝົດ ▾"
+      }</button>
+    </div>` +
+    (schedExpanded
+      ? `<div class="schedbar-list">${rooms.map((r) => itemHtml(r, true)).join("")}</div>`
+      : "");
 }
+
+$("#schedBar").addEventListener("click", (event) => {
+  if (event.target.closest("#stoggle")) {
+    schedExpanded = !schedExpanded;
+    renderPeriodOptions();
+    return;
+  }
+  const btn = event.target.closest("[data-room]");
+  if (!btn) return;
+  $("#fc").value = btn.dataset.room;
+  renderPeriodOptions();
+  renderAll();
+});
+
+let scheduleDraft = null; // สำเนาตารางเรียนชั่วคราวขณะเปิดหน้าต่างแก้ไข
+
+function getDraftRooms() {
+  const fromStudents = students.map((s) => s.room).filter(Boolean);
+  const fromDraft = Object.values(scheduleDraft || {}).flatMap((slot) => Object.keys(slot || {}));
+  return [...new Set([...fromStudents, ...fromDraft])];
+}
+
+function renderRoomSelect(activeRoom) {
+  const rooms = getDraftRooms();
+  const sel = $("#troom");
+  sel.innerHTML = rooms.map((r) => `<option value="${esc(r)}">${esc(r)}</option>`).join("");
+  if (rooms.length) {
+    sel.value = rooms.includes(activeRoom) ? activeRoom : rooms[0];
+    renderScheduleRows(sel.value);
+  } else {
+    $("#tbody").innerHTML = '<tr><td colspan="2" class="hint">ຍັງບໍ່ມີຫ້ອງຮຽນ ກົດ ➕ ເພີ່ມຫ້ອງ</td></tr>';
+  }
+  $("#tdelRoom").disabled = rooms.length === 0;
+}
+
+function renderScheduleRows(room) {
+  const activeDay = new Date(`${currentDate}T00:00:00`).getDay();
+  const dayOrder = [1, 2, 3, 4, 5, 6, 0];
+  $("#tbody").innerHTML = dayOrder
+    .map((day) => {
+      const current = (scheduleDraft[day] || {})[room] || "";
+      const opts =
+        '<option value="">ບໍ່ມີຮຽນ</option>' +
+        SUBJECTS.map(
+          (sub) =>
+            `<option value="${esc(sub)}"${sub === current ? " selected" : ""}>${esc(sub)}</option>`,
+        ).join("");
+      return `<tr class="${day === activeDay ? "today" : ""}">
+        <td><b>${DAY_NAMES[day]}</b></td>
+        <td><select data-day="${day}" aria-label="${DAY_NAMES[day]} ${esc(room)}">${opts}</select></td>
+      </tr>`;
+    })
+    .join("");
+}
+
+function openScheduleDialog() {
+  scheduleDraft = JSON.parse(JSON.stringify(SCHEDULE));
+  const selected = $("#fc").value;
+  renderRoomSelect(selected);
+  $("#tdlg").showModal();
+}
+
+$("#troom").onchange = (event) => renderScheduleRows(event.target.value);
+$("#taddRoom").onclick = () => {
+  if (!scheduleDraft) return;
+  const raw = prompt("ໃສ່ຊື່ຫ້ອງຮຽນໃໝ່ (ເຊັ່ນ: BCSP5D)");
+  if (raw === null) return;
+  const name = raw.trim();
+  if (!name) return showToast("ກະລຸນາໃສ່ຊື່ຫ້ອງ");
+  const exists = getDraftRooms().some((r) => r.toLowerCase() === name.toLowerCase());
+  if (exists) return showToast(`ມີຫ້ອງ "${name}" ຢູ່ແລ້ວ`);
+  for (let day = 0; day <= 6; day++) {
+    scheduleDraft[day] ||= {};
+    scheduleDraft[day][name] = null;
+  }
+  renderRoomSelect(name);
+  showToast(`ເພີ່ມຫ້ອງ ${name} ແລ້ວ (ກົດບັນທຶກເພື່ອນຳໃຊ້)`);
+};
+$("#tdelRoom").onclick = () => {
+  if (!scheduleDraft) return;
+  const room = $("#troom").value;
+  if (!room) return;
+  const count = students.filter((s) => s.room === room).length;
+  if (count > 0) {
+    return alert(`ບໍ່ສາມາດລຶບຫ້ອງ "${room}" ໄດ້ ເພາະຍັງມີນັກສຶກສາ ${count} ຄົນຢູ່ໃນຫ້ອງນີ້`);
+  }
+  if (!confirm(`ຕ້ອງການລຶບຫ້ອງ "${room}" ອອກຈາກຕາຕະລາງຮຽນແທ້ບໍ່?`)) return;
+  for (const day of Object.keys(scheduleDraft)) {
+    delete scheduleDraft[day][room];
+  }
+  renderRoomSelect("");
+  showToast(`ລຶບຫ້ອງ ${room} ແລ້ວ`);
+};
+$("#tbody").addEventListener("change", (event) => {
+  const sel = event.target.closest("select");
+  if (!sel || !scheduleDraft) return;
+  const day = Number(sel.dataset.day);
+  const room = $("#troom").value;
+  scheduleDraft[day] ||= {};
+  scheduleDraft[day][room] = sel.value || null;
+});
+$("#schedBtn").onclick = openScheduleDialog;
+$("#tcl").onclick = () => {
+  scheduleDraft = null;
+  $("#tdlg").close();
+};
+$("#tsave").onclick = () => {
+  if (scheduleDraft) SCHEDULE = scheduleDraft;
+  scheduleDraft = null;
+  fillRoomFilter();
+  renderPeriodOptions();
+  markChanged();
+  $("#tdlg").close();
+  showToast("ບັນທຶກຕາຕະລາງຮຽນແລ້ວ");
+};
 
 function attendanceRow(student) {
   const absent = totalAbsent(student);
-  const level =
-    absent >= ABSENCE_LIMIT ? "out" : absent >= ABSENCE_WARNING ? "warn" : "";
+  const level = absent >= ABSENCE_LIMIT ? "out" : absent >= ABSENCE_WARNING ? "warn" : "";
   const tag = level
     ? `<span class="tg">${level === "out" ? "ໝົດສິດສອບ" : "ໃກ້ໝົດສິດສອບ"}</span>`
     : "";
@@ -371,6 +579,12 @@ function attendanceRow(student) {
       title="${s.label}">${s.short}</button>`,
   ).join("");
 
+  const sessSummary = SESSIONS.map((s) => {
+    const st = statusBySession(student, s.key);
+    const meta = STATUSES.find((item) => item.key === st);
+    return `<span class="sbadge ${meta ? meta.key : ""}">${s.label}: ${meta ? meta.short : "—"}</span>`;
+  }).join("");
+
   return `
     <div class="row ${level}">
       <div class="nm">
@@ -380,7 +594,8 @@ function attendanceRow(student) {
              aria-valuemin="0" aria-valuemax="${ABSENCE_LIMIT}" aria-valuenow="${absent}">
           <i style="width:${percent}%"></i>
         </div>
-        <small>ຂາດສະສົມ ${mask(absent)}/${ABSENCE_LIMIT} ວັນ</small>
+        <small>ຂາດສະສົມ ${mask(fmtDays(absent))}/${ABSENCE_LIMIT} ວັນ</small>
+        <div class="sessmeta">${sessSummary}</div>
       </div>
       <div class="rowact">
         <div class="seg" role="group" aria-label="ສະຖານະຂອງ ${esc(student.name)}">${buttons}</div>
@@ -394,18 +609,29 @@ function attendanceRow(student) {
     </div>`;
 }
 
+function renderSessionBar(visible) {
+  const bar = $("#sessBar");
+  if (!bar) return;
+  bar.innerHTML = SESSIONS.map((s) => {
+    const done = visible.filter((st) => Boolean(statusBySession(st, s.key))).length;
+    return `<button type="button" class="sessbtn" data-sess="${s.key}" aria-pressed="${currentSession === s.key}">
+      <span><small>${s.short}</small><b>${s.label}</b></span>
+      <span class="sesscnt">${mask(done)}/${mask(visible.length)}</span>
+    </button>`;
+  }).join("");
+}
+
 function renderAttendance() {
   const visible = getVisibleStudents();
+  renderSessionBar(visible);
 
   $("#alist").innerHTML = visible.length
     ? visible.map(attendanceRow).join("")
     : '<div class="hint">ບໍ່ພົບນັກສຶກສາທີ່ຕົງກັບການຄົ້ນຫາ</div>';
 
-  // การ์ดสรุป: นับแต่ละสถานะ + คนที่ใกล้หมดสิทธิ์
+  // การ์ดสรุป: นับแต่ละสถานะ (ช่วงเวลาที่เลือก) + คนที่ใกล้หมดสิทธิ์
   const countOf = (key) => visible.filter((s) => statusOf(s) === key).length;
-  const atRisk = visible.filter(
-    (s) => totalAbsent(s) >= ABSENCE_WARNING,
-  ).length;
+  const atRisk = visible.filter((s) => totalAbsent(s) >= ABSENCE_WARNING).length;
   $("#asum").innerHTML =
     STATUSES.map(
       (s) =>
@@ -413,9 +639,17 @@ function renderAttendance() {
     ).join("") +
     `<div style="--c:var(--red)"><b>${mask(atRisk)}</b><span>ໃກ້ໝົດສິດສອບ</span></div>`;
 
+  const active = SESSIONS.find((s) => s.key === currentSession);
   const marked = visible.filter((s) => statusOf(s)).length;
-  $("#aprog").textContent = `ເຊັກແລ້ວ ${marked} / ${visible.length} ຄົນ`;
+  $("#aprog").textContent = `${active.label} · ເຊັກແລ້ວ ${marked} / ${visible.length} ຄົນ`;
 }
+
+$("#sessBar").addEventListener("click", (event) => {
+  const btn = event.target.closest("[data-sess]");
+  if (!btn || btn.dataset.sess === currentSession) return;
+  currentSession = btn.dataset.sess;
+  renderAttendance();
+});
 
 // กดปุ่มในแถวนักศึกษา: แก้ไข / ลบ / สถานะเช็คชื่อ (กดซ้ำที่สถานะเดิม = ยกเลิก)
 $("#alist").addEventListener("click", (event) => {
@@ -433,27 +667,25 @@ $("#alist").addEventListener("click", (event) => {
     return;
   }
 
-  const day = (history[currentDate] ||= {});
-  if (day[student.id] === button.dataset.status) delete day[student.id];
-  else day[student.id] = button.dataset.status;
+  const current = statusOf(student);
+  setSessionStatus(student.id, current === button.dataset.status ? null : button.dataset.status);
 
-  renderAttendance();
+  renderAll();
   markChanged();
 });
 
-// "ໝາຍມາຮຽນທັງໝົດ": ตั้งเป็น "มา" เฉพาะคนที่ยังไม่ได้เช็ค (และผ่านตัวกรองอยู่)
+// "ໝາຍມາຮຽນທັງໝົດ": ตั้งเป็น "มา" เฉพาะช่วงเวลาที่เลือก และคนที่ยังไม่ได้เช็ค
 $("#allp").onclick = () => {
-  const day = (history[currentDate] ||= {});
-  getVisibleStudents().forEach((s) => (day[s.id] ||= "p"));
-  renderAttendance();
+  getVisibleStudents().forEach((s) => {
+    if (!statusOf(s)) setSessionStatus(s.id, "p");
+  });
+  renderAll();
   markChanged();
 };
 
 // เลือกวันที่เพื่อดู/แก้ไขย้อนหลัง พร้อมอัปเดตตัวเลือกวิชาตามวันนั้น
 function showDate() {
-  $("#adate").textContent = new Date(
-    `${currentDate}T00:00:00`,
-  ).toLocaleDateString("lo-LA", {
+  $("#adate").textContent = new Date(`${currentDate}T00:00:00`).toLocaleDateString("lo-LA", {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -520,9 +752,7 @@ function renderDashboard() {
     <p class="${pass ? "okt" : "badt"}">${pass ? "🟢 ພາບລວມຫ້ອງຮຽນຜ່ານເກນມາດຕະຖານ" : "🔴 ພາບລວມຫ້ອງຮຽນຕ່ຳກວ່າເກນ"} (${mask(rate.toFixed(1) + "%")})</p>`;
 
   // Smart Insights: วิเคราะห์อัตโนมัติจากข้อมูล
-  const subjectAvg = SUBJECTS.map(
-    (_, k) => sum(list.map((s) => subjectTotal(s, k))) / count,
-  );
+  const subjectAvg = SUBJECTS.map((_, k) => sum(list.map((s) => subjectTotal(s, k))) / count);
   const best = subjectAvg.indexOf(Math.max(...subjectAvg));
   const weakest = subjectAvg.indexOf(Math.min(...subjectAvg));
   $("#insights").innerHTML = `<h2>🤖 Smart Insights (ວິເຄາະອັດຕະໂນມັດ)</h2>
@@ -578,8 +808,7 @@ $("#goalCard").addEventListener("click", (event) => {
 
 function applyPrefs() {
   document.documentElement.dataset.theme = prefs.theme;
-  $("#theme").textContent =
-    prefs.theme === "dark" ? "☀️ ໂໝດກາງເວັນ" : "🌙 ໂໝດກາງຄືນ";
+  $("#theme").textContent = prefs.theme === "dark" ? "☀️ ໂໝດກາງເວັນ" : "🌙 ໂໝດກາງຄືນ";
   $("#hide").textContent = prefs.hide ? "👁 ສະແດງຕົວເລກ" : "👁 ເຊື່ອງຕົວເລກ";
   try {
     localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
@@ -627,8 +856,7 @@ function updateRowResult(row, student) {
   const total = totalScore(student);
   const grade = gradeOf(total);
   row.querySelector(".tot").textContent = mask(total);
-  row.querySelector(".gc").innerHTML =
-    `<span class="g g${grade}">${grade}</span>`;
+  row.querySelector(".gc").innerHTML = `<span class="g g${grade}">${grade}</span>`;
 }
 
 function renderGrades() {
@@ -670,9 +898,7 @@ function renderGradeSummary(visible = getVisibleStudents()) {
 function renderCharts(visible) {
   // กราฟ 1: คะแนนเฉลี่ยของแต่ละวิชา
   const averageOf = (subject) =>
-    visible.length
-      ? sum(visible.map((s) => subjectTotal(s, subject))) / visible.length
-      : 0;
+    visible.length ? sum(visible.map((s) => subjectTotal(s, subject))) / visible.length : 0;
   const subjectBars = SUBJECTS.map(
     (name, k) => `<div class="hb"><span>${SHORT_SUBJECTS[k]}</span>
       <span><i style="width:${averageOf(k)}%"></i></span><b>${mask(averageOf(k).toFixed(1))}</b></div>`,
@@ -684,8 +910,7 @@ function renderCharts(visible) {
     visible.filter((s) => gradeOf(totalScore(s)) === grade).length,
   ]).reverse(); // แสดง F → A
   const tallest = Math.max(1, ...counts.map(([, count]) => count));
-  const gradeColor = (g) =>
-    g === "A" || g === "B" ? "--grn" : g === "C" ? "--gold" : "--red";
+  const gradeColor = (g) => (g === "A" || g === "B" ? "--grn" : g === "C" ? "--gold" : "--red");
   const gradeBars = counts
     .map(
       ([grade, count]) => `<div>${mask(count)}
@@ -751,23 +976,28 @@ $("#gsub").onchange = (event) => {
 /* ---------- ปุ่มบันทึก ---------- */
 
 $("#save").onclick = () => {
+  clearTimeout(autoSaveTimer);
   const ok = saveData();
   hasUnsaved = !ok;
   $("#save").disabled = ok;
   $("#fmsg").textContent = ok
-    ? `ບັນທຶກແລ້ວ ✓ (${currentDate})`
+    ? `ບັນທຶກແລ້ວ ✓ (${formatTimeNow()})`
     : "ບັນທຶກບໍ່ສຳເລັດ ເບຣົາເຊີບໍ່ອະນຸຍາດໃຫ້ເກັບຂໍ້ມູນ";
   showToast(ok ? "ບັນທຶກຂໍ້ມູນແລ້ວ" : "ບັນທຶກບໍ່ໄດ້");
 };
+addEventListener("beforeunload", (event) => {
+  if (hasUnsaved || invalidInputs > 0) {
+    event.preventDefault();
+    event.returnValue = "";
+  }
+});
 
 /* ---------- 6.5 หน้าสรุปคะแนน (Summary) ---------- */
 
 // ตารางอันดับ: คะแนนรวมแต่ละวิชา + คะแนนเฉลี่ยทุกวิชา + เกรด + อัตราเข้าเรียน
 function renderSummary() {
   // อันดับคิดจากนักศึกษาทั้งหมด จึงไม่เปลี่ยนเมื่อค้นหาหรือกรองห้อง
-  const ranked = [...students].sort(
-    (a, b) => studentAverage(b) - studentAverage(a),
-  );
+  const ranked = [...students].sort((a, b) => studentAverage(b) - studentAverage(a));
   const rankOf = (student) => ranked.indexOf(student) + 1;
   const visible = getVisibleStudents().sort((a, b) => rankOf(a) - rankOf(b));
 
@@ -790,9 +1020,7 @@ function renderSummary() {
     [
       "--blu",
       averages.length ? overallAvg.toFixed(1) : "0",
-      averages.length
-        ? `ຄະແນນສະເລ່ຍ · ເກຣດ ${gradeOf(overallAvg)}`
-        : "ຄະແນນສະເລ່ຍລວມ",
+      averages.length ? `ຄະແນນສະເລ່ຍ · ເກຣດ ${gradeOf(overallAvg)}` : "ຄະແນນສະເລ່ຍລວມ",
     ],
     [
       passRate === 100 && visible.length ? "--grn" : "--gold",
@@ -897,7 +1125,7 @@ function exportCsv() {
     s.name,
     s.id,
     s.room,
-    totalAbsent(s),
+    fmtDays(totalAbsent(s)),
     s.year || "",
     s.major || "",
     s.dept || "",
@@ -906,18 +1134,31 @@ function exportCsv() {
     studentAverage(s).toFixed(1),
     gradeOf(studentAverage(s)),
   ]);
-  $("#ta").value = [header, ...rows]
-    .map((row) => row.map(csvCell).join(","))
-    .join("\n");
+  const csv = [header, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n");
+  $("#ta").value = csv;
+  return csv;
+}
+
+// ดาวน์โหลดเป็นไฟล์ CSV (ใส่ UTF-8 BOM \uFEFF ให้ Excel อ่านภาษาลาวได้ไม่เพี้ยน)
+function downloadExcelCsv() {
+  const csv = "\uFEFF" + exportCsv();
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `student-report-${currentDate}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast("ດາວໂຫຼດໄຟລ໌ Excel (CSV) ແລ້ວ");
 }
 
 // เปิดหน้าต่าง CSV ตามโหมด: "import" (วาง/เลือกไฟล์) หรือ "export" (สร้างให้อัตโนมัติ)
 function openCsvDialog(mode) {
   const isImport = mode === "import";
   $("#dlg").dataset.mode = mode;
-  $("#dtitle").textContent = isImport
-    ? "📥 ນຳເຂົ້າລາຍຊື່ນັກສຶກສາ (CSV)"
-    : "📤 ສົ່ງອອກຂໍ້ມູນ (CSV)";
+  $("#dtitle").textContent = isImport ? "📥 ນຳເຂົ້າລາຍຊື່ນັກສຶກສາ (CSV)" : "📤 ສົ່ງອອກຂໍ້ມູນ (CSV)";
   $("#dhelp").textContent = isImport
     ? "ຄໍລຳ: ຊື່, ລະຫັດ, ຫ້ອງ, ຂາດຮຽນ(ວັນ), ປີ, ສາຂາ, ພາກວິຊາ (3 ຄໍລຳຫຼັງບໍ່ໃສ່ກໍໄດ້)"
     : "ກົດສຳເນົາ ແລ້ວນຳໄປວາງໃນ Excel ຫຼື Google Sheets";
@@ -964,9 +1205,7 @@ function importCsv() {
 
 function openStudentDialog(student = null) {
   editingStudentId = student ? student.id : null;
-  $("#stitle").textContent = student
-    ? "✏️ ແກ້ໄຂຂໍ້ມູນນັກສຶກສາ"
-    : "➕ ເພີ່ມນັກສຶກສາໃໝ່";
+  $("#stitle").textContent = student ? "✏️ ແກ້ໄຂຂໍ້ມູນນັກສຶກສາ" : "➕ ເພີ່ມນັກສຶກສາໃໝ່";
   $("#sName").value = student ? student.name : "";
   $("#sId").value = student ? student.id : "";
   $("#sRoom").value = student ? student.room : $("#fc").value || "";
@@ -1022,9 +1261,7 @@ $("#sform").addEventListener("submit", (event) => {
     $("#serr").textContent = "ກະລຸນາໃສ່ ຊື່, ລະຫັດນັກສຶກສາ ແລະ ຫ້ອງຮຽນ";
     return;
   }
-  const duplicate = students.some(
-    (s) => s.id === id && s.id !== editingStudentId,
-  );
+  const duplicate = students.some((s) => s.id === id && s.id !== editingStudentId);
   if (duplicate) {
     $("#serr").textContent = `ລະຫັດ "${id}" ມີຢູ່ໃນລະບົບແລ້ວ`;
     return;
@@ -1065,7 +1302,7 @@ $("#sform").addEventListener("submit", (event) => {
 });
 
 $("#csvImport").onclick = () => openCsvDialog("import");
-$("#csvExport").onclick = () => openCsvDialog("export");
+$("#csvExport").onclick = downloadExcelCsv;
 $("#cl").onclick = () => $("#dlg").close();
 $("#imp").onclick = importCsv;
 
@@ -1100,9 +1337,7 @@ function renderAll() {
 // หน้าปัจจุบันอ่านจาก URL: #dashboard, #attendance, #grades หรือ #summary
 function route() {
   const hash = location.hash.slice(1);
-  const page = ["attendance", "grades", "summary"].includes(hash)
-    ? hash
-    : "dashboard";
+  const page = ["attendance", "grades", "summary"].includes(hash) ? hash : "dashboard";
   document
     .querySelectorAll(".view")
     .forEach((view) => view.classList.toggle("on", view.id === page));
@@ -1115,9 +1350,7 @@ function route() {
   renderAll();
 }
 
-["fq", "fc", "fs"].forEach((id) =>
-  $("#" + id).addEventListener("input", renderAll),
-);
+["fq", "fc", "fs"].forEach((id) => $("#" + id).addEventListener("input", renderAll));
 $("#fc").addEventListener("change", renderPeriodOptions);
 addEventListener("hashchange", route);
 
