@@ -3,6 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <title>ລະບົບຕິດຕາມການເຂົ້າຮຽນ ແລະ ຄະແນນນັກສຶກສາ</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>"
+    />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
@@ -11,7 +15,7 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;600;700&display=swap"
     />
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=16" />
   </head>
   <body>
     <header class="w">
@@ -144,6 +148,9 @@
               <option value="3">Software Programming 2 - Python 2</option>
               <option value="4">Database Programming 2 - SQL Server</option>
             </select>
+            <button class="ghost" id="unlockSub" type="button">
+              🔓 ປົດລັອກວິຊານີ້
+            </button>
           </div>
         </div>
         <div class="sum" id="gsum"></div>
@@ -158,6 +165,7 @@
                   <th>ຄະແນນມາຮຽນ /20 (ອັດຕະໂນມັດ)</th>
                   <th>ສອບກາງພາກ /30</th>
                   <th>ສອບທ້າຍພາກ /40</th>
+                  <th>ສິດສອບ</th>
                   <th>ລວມ /100</th>
                   <th>ເກຣດ</th>
                 </tr>
@@ -166,9 +174,9 @@
             </table>
           </div>
           <div class="hint">
-            ກອກໄດ້ບໍ່ເກີນຄະແນນເຕັມຂອງແຕ່ລະຊ່ອງ. ຄະແນນມາຮຽນ = ອັດຕາເຂົ້າຮຽນ × 20
-            ລະບົບຄິດໃຫ້ຈາກຂໍ້ມູນເຊັກຊື່. ເກຣດ: A ≥ 80 · B ≥ 70 · C ≥ 60 · D ≥ 50
-            · F &lt; 50
+            ກອກໄດ້ບໍ່ເກີນຄະແນນເຕັມຂອງແຕ່ລະຊ່ອງ · ປຸ່ມ ກາງ/ທ້າຍ
+            ໃຊ້ລັອກສິດສອບແຍກຮອບໂດຍບໍ່ລຶບຄະແນນດິບ · ເກຣດ: A ≥ 80 · B ≥ 70 · C ≥
+            60 · D ≥ 50 · F &lt; 50
           </div>
         </div>
       </section>
@@ -189,9 +197,9 @@
             </table>
           </div>
           <div class="hint">
-            ຄະແນນແຕ່ລະວິຊາ = ກິດຈະກຳ + ຄະແນນມາຮຽນ + ສອບກາງພາກ + ສອບທ້າຍພາກ (ເຕັມ
-            100). ອັນດັບຄິດຈາກຄະແນນສະເລ່ຍທຸກວິຊາ. ເກຣດ: A ≥ 80 · B ≥ 70 · C ≥ 60
-            · D ≥ 50 · F &lt; 50
+            ຄະແນນແຕ່ລະວິຊາ = ກິດຈະກຳ + ຄະແນນມາຮຽນ + ສອບກາງພາກ (ຖ້າບໍ່ຖືກລັອກ) +
+            ສອບທ້າຍເທີມ (ຖ້າບໍ່ຖືກລັອກ) · ເກຣດ: A ≥ 80 · B ≥ 70 · C ≥ 60 · D ≥
+            50 · F &lt; 50
           </div>
         </div>
       </section>
@@ -201,8 +209,8 @@
           <div>
             <h2>📊 ສະຫຼຸບວັນຂາດຮຽນ</h2>
             <p>
-              ຂາດ 1 ຊ່ວງ = 0.5 ວັນ · ຂາດສະສົມລວມ (ລວມວັນຂາດກ່ອນໜ້າ) ຄົບ 4 ວັນ
-              ຈະໝົດສິດສອບ
+              ຂາດ 1 ຊ່ວງ = 0.5 ວັນ · ນັບວັນຂາດ<strong>ແຍກຕາມລາຍວິຊາ</strong> ·
+              ວິຊາໃດຂາດຄົບ 4 ວັນ ຈະຂຶ້ນແຈ້ງເຕືອນໝົດສິດສອບສະເພາະວິຊານັ້ນ
             </p>
           </div>
         </div>
@@ -215,8 +223,8 @@
             </table>
           </div>
           <div class="hint">
-            ອັດຕາ % ມາຮຽນ ຄິດດ້ວຍສູດດຽວກັບໜ້າພາບລວມ ແລະ ສະຫຼຸບຄະແນນ: (40 −
-            ຂາດສະສົມລວມ) ÷ 40 × 100
+            ອັດຕາ % ມາຮຽນ ຄິດຈາກ (40 − ຂາດສະສົມລວມ) ÷ 40 × 100 ·
+            ຄະແນນມາຮຽນໃນໜ້າຄະແນນຄິດແຍກຕາມລາຍວິຊາ
           </div>
         </div>
       </section>
@@ -282,10 +290,31 @@
               <option value="ປີ 4">ປີ 4</option>
             </select>
           </label>
-          <label class="field"
-            ><span>ຂາດກ່ອນໜ້າ (ວັນ)</span
-            ><input type="number" id="sAbs" min="0" step="0.5" value="0"
-          /></label>
+          <div class="field full">
+            <span>ຂາດກ່ອນໜ້າແຍກຕາມວິຊາ (ວັນ)</span>
+            <div class="absg">
+              <label
+                ><small>JavaScript</small
+                ><input type="number" id="sAbs0" min="0" step="0.5" value="0"
+              /></label>
+              <label
+                ><small>SAD</small
+                ><input type="number" id="sAbs1" min="0" step="0.5" value="0"
+              /></label>
+              <label
+                ><small>Robot</small
+                ><input type="number" id="sAbs2" min="0" step="0.5" value="0"
+              /></label>
+              <label
+                ><small>Python</small
+                ><input type="number" id="sAbs3" min="0" step="0.5" value="0"
+              /></label>
+              <label
+                ><small>SQL</small
+                ><input type="number" id="sAbs4" min="0" step="0.5" value="0"
+              /></label>
+            </div>
+          </div>
           <label class="field full"
             ><span>ສາຂາ</span
             ><input
@@ -364,6 +393,6 @@
     </dialog>
 
     <div class="toast" id="toast" role="status"></div>
-    <script src="script.js"></script>
+    <script src="script.js?v=16"></script>
   </body>
 </html>

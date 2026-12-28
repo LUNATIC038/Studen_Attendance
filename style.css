@@ -1,4 +1,4 @@
-/* ===== 1. ตัวแปรสี (Design tokens): ธีมมืดเป็นค่าเริ่มต้น / ธีมสว่างใช้ data-theme="light" ===== */
+/* ===== 1. ตัวแปรสี (Design tokens) ===== */
 :root {
   --bg: #0b1222;
   --sf: #151f35;
@@ -47,19 +47,17 @@
   color-scheme: light;
 }
 
-/* ===== 2. พื้นฐานทั่วไป ===== */
-* {
+*,
+*::before,
+*::after {
   box-sizing: inherit;
 }
-
 [hidden] {
   display: none !important;
 }
-
 html {
   scroll-padding-top: env(safe-area-inset-top, 0px);
 }
-
 body {
   margin: 0;
   background: var(--bg);
@@ -69,32 +67,32 @@ body {
     system-ui,
     sans-serif;
 }
-
 h1,
 h2,
 h3 {
   margin: 0;
   font-weight: 700;
 }
-
 button,
 input,
 select {
   font: inherit;
   color: inherit;
 }
-
 :focus-visible {
   outline: 3px solid var(--gold);
   outline-offset: 2px;
 }
 
-/* ===== 3. หัวเว็บและเมนู ===== */
 .w {
   max-width: 1180px;
   margin-left: auto;
   margin-right: auto;
   width: calc(100% - 2 * clamp(12px, 3vw, 32px));
+}
+main.w:has(#absence.on) {
+  max-width: min(1320px, 96vw);
+  width: min(1320px, 96vw);
 }
 
 header {
@@ -109,13 +107,11 @@ header {
   gap: 14px;
   flex-wrap: wrap;
 }
-
 .brand {
   display: flex;
   gap: 14px;
   align-items: center;
 }
-
 .logo {
   width: 46px;
   height: 46px;
@@ -125,18 +121,15 @@ header {
   place-items: center;
   font-size: 24px;
 }
-
 .ttl {
   font-size: clamp(18px, 2.6vw, 24px);
   line-height: 1.4;
 }
-
 .sub {
   margin: 2px 0 0;
   font-size: 14px;
   color: #d8defa;
 }
-
 .badge {
   background: rgba(255, 255, 255, 0.2);
   border-radius: 99px;
@@ -145,13 +138,12 @@ header {
   font-weight: 700;
   margin-right: 6px;
 }
-
 .acts {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+  align-items: center;
 }
-
 .acts button {
   background: rgba(255, 255, 255, 0.14);
   border: 1px solid rgba(255, 255, 255, 0.3);
@@ -162,7 +154,6 @@ header {
   cursor: pointer;
   font-size: 14px;
 }
-
 .acts button:hover {
   background: rgba(255, 255, 255, 0.26);
 }
@@ -175,14 +166,12 @@ nav {
   flex-wrap: wrap;
   align-items: center;
 }
-
 .navlinks {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
   align-items: center;
 }
-
 nav a {
   color: var(--mute);
   text-decoration: none;
@@ -192,11 +181,9 @@ nav a {
   border: 1px solid var(--line);
   background: var(--sf);
 }
-
 nav a:hover {
   color: var(--tx);
 }
-
 nav a[aria-current="page"] {
   background: var(--teal);
   border-color: var(--teal);
@@ -209,7 +196,6 @@ nav a[aria-current="page"] {
   margin-bottom: 16px;
   border-bottom: 1px solid var(--line);
 }
-
 .subtabs a {
   padding: 6px 2px;
   color: var(--mute);
@@ -217,42 +203,34 @@ nav a[aria-current="page"] {
   font-weight: 600;
   border-bottom: 3px solid transparent;
 }
-
 .subtabs a[aria-current="page"] {
   color: var(--tx);
   border-color: var(--teal);
 }
 
-/* ===== 4. โครงหน้าและการ์ดพื้นฐาน ===== */
 main {
   padding: 16px 0 100px;
 }
-
 .view {
   display: none;
 }
-
 .view.on {
   display: block;
 }
-
 .card {
   background: var(--sf);
   border: 1px solid var(--line);
   border-radius: 14px;
   overflow: hidden;
 }
-
 .pad {
   padding: 18px;
 }
-
 .card h2 {
   font-size: 16px;
   margin-bottom: 12px;
 }
 
-/* ===== 5. Dashboard: KPI, เป้าหมาย, Insights, กราฟ ===== */
 .kpis,
 .sum {
   display: grid;
@@ -260,7 +238,6 @@ main {
   gap: 14px;
   margin-bottom: 16px;
 }
-
 .kpi,
 .sum div {
   background: var(--sf);
@@ -269,14 +246,12 @@ main {
   border-radius: 12px;
   padding: 12px 18px;
 }
-
 .kpi span,
 .sum span {
   color: var(--mute);
   font-size: 14px;
   display: block;
 }
-
 .kpi b,
 .sum b {
   display: block;
@@ -284,7 +259,6 @@ main {
   line-height: 1.3;
   font-variant-numeric: tabular-nums;
 }
-
 .sum {
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
 }
@@ -295,7 +269,6 @@ main {
   gap: 16px;
   margin-bottom: 16px;
 }
-
 .gh {
   display: flex;
   justify-content: space-between;
@@ -303,47 +276,40 @@ main {
   align-items: start;
   flex-wrap: wrap;
 }
-
-.pill {
-  background: var(--sf2);
-  border: 1px solid var(--line);
-  border-radius: 99px;
-  padding: 6px 14px;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 14px;
-  display: inline-block;
-}
-
+.pill,
 .ghost {
   background: var(--sf2);
   border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 6px 14px;
-  cursor: pointer;
   font-weight: 600;
   font-size: 14px;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.pill {
+  border-radius: 99px;
+  padding: 6px 14px;
+}
+.ghost {
+  border-radius: 12px;
+  padding: 6px 14px;
   height: 42px;
   white-space: nowrap;
 }
-
 .ghost.accent {
   background: var(--tealt);
   border-color: var(--teal);
   color: var(--teal);
 }
-
 .ghost.accent:hover {
   background: var(--teal);
   color: var(--onc);
 }
-
 label.ghost {
   display: inline-flex;
   align-items: center;
 }
-
 .pill:hover,
 .ghost:hover {
   border-color: var(--teal);
@@ -355,11 +321,9 @@ label.ghost {
   gap: 8px;
   margin: 6px 0 10px;
 }
-
 .ge input {
   width: 90px;
 }
-
 .gl {
   display: flex;
   justify-content: space-between;
@@ -367,11 +331,9 @@ label.ghost {
   font-size: 14px;
   margin-top: 6px;
 }
-
 .gl b {
   color: var(--tx);
 }
-
 .gbar {
   position: relative;
   height: 14px;
@@ -379,14 +341,12 @@ label.ghost {
   border-radius: 7px;
   margin: 8px 0 12px;
 }
-
 .gbar i {
   display: block;
   height: 100%;
   border-radius: 7px;
   transition: width 0.6s;
 }
-
 .gbar u {
   position: absolute;
   top: -4px;
@@ -395,13 +355,11 @@ label.ghost {
   background: var(--tx);
   border-radius: 2px;
 }
-
 .okt {
   color: var(--grn);
   font-weight: 600;
   margin: 0;
 }
-
 .badt {
   color: var(--red);
   font-weight: 600;
@@ -415,7 +373,6 @@ label.ghost {
   padding: 10px 14px;
   margin-top: 10px;
 }
-
 .ins small {
   display: block;
   color: var(--mute);
@@ -426,20 +383,17 @@ label.ghost {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 14px;
 }
-
 .vbox {
   background: var(--sf2);
   border-radius: 12px;
   padding: 14px;
   text-align: center;
 }
-
 .vbox h3 {
   font-size: 14px;
   color: var(--mute);
   margin-bottom: 10px;
 }
-
 .bars {
   display: flex;
   gap: 10px;
@@ -447,7 +401,6 @@ label.ghost {
   height: 150px;
   justify-content: space-around;
 }
-
 .bc {
   flex: 1;
   display: flex;
@@ -458,13 +411,11 @@ label.ghost {
   font-size: 13px;
   color: var(--mute);
 }
-
 .bc i {
   width: min(34px, 70%);
   border-radius: 6px 6px 0 0;
   display: block;
 }
-
 .donut {
   width: 120px;
   height: 120px;
@@ -475,7 +426,6 @@ label.ghost {
   place-items: center;
   position: relative;
 }
-
 .donut::before {
   content: "";
   position: absolute;
@@ -483,12 +433,10 @@ label.ghost {
   border-radius: 50%;
   background: var(--sf2);
 }
-
 .donut b {
   position: relative;
   font-size: 20px;
 }
-
 .leg {
   display: flex;
   gap: 8px 14px;
@@ -497,7 +445,6 @@ label.ghost {
   font-size: 13px;
   color: var(--mute);
 }
-
 .leg i {
   display: inline-block;
   width: 10px;
@@ -506,21 +453,18 @@ label.ghost {
   margin-right: 5px;
 }
 
-/* ===== 6. ตาราง ===== */
 .wrap {
   overflow-x: auto;
+  scrollbar-gutter: stable;
 }
-
 table {
   width: 100%;
   border-collapse: collapse;
   min-width: 560px;
 }
-
 .mini {
   min-width: 0;
 }
-
 th {
   font-size: 14px;
   color: var(--mute);
@@ -530,33 +474,27 @@ th {
   border-bottom: 1px solid var(--line);
   white-space: nowrap;
 }
-
 td {
   padding: 9px 12px;
   border-bottom: 1px solid var(--line);
 }
-
 tbody tr:hover {
   background: var(--sf2);
 }
-
 .bd {
   font-size: 12px;
   font-weight: 700;
   padding: 2px 10px;
   border-radius: 99px;
 }
-
 .bd.ok {
   background: var(--grnt);
   color: var(--grn);
 }
-
 .bd.bad {
   background: var(--redt);
   color: var(--red);
 }
-
 .bd.mid {
   background: var(--goldt);
   color: var(--gold);
@@ -565,21 +503,24 @@ tbody tr:hover {
 .card.abs {
   border: 2px solid var(--gold);
 }
-
-.abs table {
-  min-width: 1120px;
-}
-
 .abs td {
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-
 .abs small {
   color: var(--mute);
 }
+.abs td.sub-out {
+  color: var(--red);
+  font-weight: 700;
+  background: var(--redt);
+}
+.abs td.sub-warn {
+  color: var(--gold);
+  font-weight: 700;
+  background: var(--goldt);
+}
 
-/* ===== 7. หน้าเช็คชื่อและหน้าคะแนน ===== */
 .top {
   display: flex;
   flex-wrap: wrap;
@@ -588,23 +529,19 @@ tbody tr:hover {
   align-items: end;
   margin-bottom: 16px;
 }
-
 .top h2 {
   font-size: clamp(20px, 3vw, 26px);
 }
-
 .top p {
   margin: 0;
   color: var(--mute);
 }
-
 .pick {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
   align-items: center;
 }
-
 select,
 input,
 .fb input {
@@ -614,12 +551,10 @@ input,
   background: var(--sf2);
   min-height: 42px;
 }
-
 select:hover,
 input:hover {
   border-color: var(--teal);
 }
-
 .fb {
   display: flex;
   gap: 10px;
@@ -627,12 +562,10 @@ input:hover {
   align-items: center;
   margin-bottom: 16px;
 }
-
 .fb input {
   flex: 1;
   min-width: 190px;
 }
-
 .bar {
   display: flex;
   justify-content: space-between;
@@ -652,42 +585,34 @@ input:hover {
   padding: 14px 18px;
   border-top: 1px solid var(--line);
 }
-
 .row:first-of-type {
   border-top: 0;
 }
-
 .row:hover {
   background: var(--sf2);
 }
-
 .nm b {
   display: block;
   font-size: 17px;
 }
-
 .nm small {
   color: var(--mute);
 }
-
 .rowact {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
 }
-
 .seg {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
 }
-
 .iconbtns {
   display: flex;
   gap: 4px;
 }
-
 .iconbtn {
   border: 1px solid var(--line);
   background: var(--sf2);
@@ -700,18 +625,15 @@ input:hover {
   font-size: 14px;
   padding: 0;
 }
-
 .iconbtn:hover {
   border-color: var(--teal);
   color: var(--teal);
 }
-
 .iconbtn.del:hover {
   border-color: var(--red);
   color: var(--red);
   background: var(--redt);
 }
-
 .seg button {
   border: 1px solid var(--line);
   background: var(--sf2);
@@ -722,48 +644,38 @@ input:hover {
   font-weight: 600;
   color: var(--mute);
 }
-
 .seg .p:hover {
   border-color: var(--grn);
   color: var(--grn);
 }
-
 .seg .l:hover {
   border-color: var(--gold);
   color: var(--gold);
 }
-
 .seg .a:hover {
   border-color: var(--red);
   color: var(--red);
 }
-
 .seg .e:hover {
   border-color: var(--teal);
   color: var(--teal);
 }
-
 .seg button[aria-pressed="true"] {
   color: var(--onc);
   border-color: transparent;
 }
-
 .seg button[aria-pressed="true"]::before {
   content: "✓ ";
 }
-
 .seg .p[aria-pressed="true"] {
   background: var(--grn);
 }
-
 .seg .l[aria-pressed="true"] {
   background: var(--gold);
 }
-
 .seg .a[aria-pressed="true"] {
   background: var(--red);
 }
-
 .seg .e[aria-pressed="true"] {
   background: var(--teal);
 }
@@ -776,7 +688,6 @@ input:hover {
   margin: 7px 0 3px;
   max-width: 300px;
 }
-
 .pg i {
   display: block;
   height: 100%;
@@ -785,13 +696,11 @@ input:hover {
   transform-origin: left;
   animation: fill 0.9s ease-out both;
 }
-
 @keyframes fill {
   from {
     transform: scaleX(0);
   }
 }
-
 .tg {
   font-size: 12px;
   font-weight: 700;
@@ -802,13 +711,14 @@ input:hover {
   margin-left: 8px;
   vertical-align: middle;
 }
-
-/* ใกล้หมดสิทธิ์ = เหลือง/ส้ม */
+.tg.warn {
+  background: var(--gold);
+  color: #111;
+}
 .row.warn {
   background: var(--goldt);
   box-shadow: inset 5px 0 var(--gold);
 }
-
 .pg.warn i {
   background: repeating-linear-gradient(
     45deg,
@@ -816,13 +726,10 @@ input:hover {
     #fbbf5a 8px 16px
   );
 }
-
-/* หมดสิทธิ์ = แดง */
 .row.out {
   background: var(--redt);
   box-shadow: inset 5px 0 var(--red);
 }
-
 .pg.out i {
   background: repeating-linear-gradient(
     45deg,
@@ -837,24 +744,56 @@ td input {
   font-variant-numeric: tabular-nums;
   padding: 7px;
 }
-
 td input:focus {
   border-color: var(--teal);
   outline: none;
   box-shadow: 0 0 0 3px var(--tealt);
 }
-
 td input.bad {
   border-color: var(--red);
   background: var(--redt);
 }
-
+td input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  text-decoration: line-through;
+}
+tbody tr.no-exam {
+  background: var(--redt);
+  box-shadow: inset 5px 0 var(--red);
+}
+tbody tr.no-exam:hover {
+  background: var(--redt);
+}
+.lockbtns {
+  display: inline-flex;
+  gap: 4px;
+  white-space: nowrap;
+}
+.lockbtn {
+  border: 1px solid var(--line);
+  background: var(--sf2);
+  color: var(--mute);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lockbtn:hover {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.lockbtn.on {
+  background: var(--redt);
+  border-color: var(--red);
+  color: var(--red);
+}
 .tot {
   font-size: 19px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-
 .g {
   display: inline-grid;
   place-items: center;
@@ -863,24 +802,20 @@ td input.bad {
   border-radius: 10px;
   font-weight: 700;
 }
-
 .gA,
 .gB {
   background: var(--grnt);
   color: var(--grn);
 }
-
 .gC {
   background: var(--goldt);
   color: var(--gold);
 }
-
 .gD,
 .gF {
   background: var(--redt);
   color: var(--red);
 }
-
 .hint {
   padding: 12px 18px;
   color: var(--mute);
@@ -888,20 +823,17 @@ td input.bad {
   border-top: 1px solid var(--line);
 }
 
-/* ===== 8. กราฟหน้าคะแนน ===== */
 .charts {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
   gap: 16px;
   margin-bottom: 16px;
 }
-
 .charts .card {
   padding: 18px;
   display: flex;
   flex-direction: column;
 }
-
 .hb {
   display: grid;
   grid-template-columns: 110px 1fr 46px;
@@ -910,21 +842,18 @@ td input.bad {
   margin: 10px 0;
   font-size: 14px;
 }
-
 .hb span:nth-child(2) {
   height: 12px;
   background: var(--sf2);
   border-radius: 6px;
   overflow: hidden;
 }
-
 .hb i {
   display: block;
   height: 100%;
   background: var(--teal);
   border-radius: 6px;
 }
-
 .vb {
   display: flex;
   gap: 12px;
@@ -934,21 +863,18 @@ td input.bad {
   margin-top: auto;
   padding-top: 12px;
 }
-
 .vb div {
   flex: 1;
   text-align: center;
   font-size: 14px;
   color: var(--mute);
 }
-
 .vb i {
   display: block;
   border-radius: 8px 8px 0 0;
   margin: 3px 0 5px;
   min-height: 3px;
 }
-
 #sbody .g,
 #shead + tbody .g {
   width: 30px;
@@ -957,18 +883,15 @@ td input.bad {
   margin-left: 8px;
 }
 
-/* ===== 9. แถบค้นหาและตารางเรียน ===== */
 .fbact {
   display: flex;
   gap: 8px;
   margin-left: auto;
   flex-wrap: wrap;
 }
-
 .pick select {
   max-width: 100%;
 }
-
 .schedbtn {
   display: inline-flex;
   align-items: center;
@@ -978,7 +901,6 @@ td input.bad {
   font-size: 15px;
   white-space: nowrap;
 }
-
 .schedbar {
   display: flex;
   flex-direction: column;
@@ -990,14 +912,12 @@ td input.bad {
   margin-bottom: 16px;
   font-size: 15px;
 }
-
 .schedbar-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 22px;
 }
-
 .schedbar-head {
   display: flex;
   justify-content: space-between;
@@ -1005,13 +925,11 @@ td input.bad {
   gap: 10px;
   flex-wrap: wrap;
 }
-
 .schedbar-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 8px;
 }
-
 .sitem {
   display: inline-flex;
   align-items: baseline;
@@ -1024,15 +942,12 @@ td input.bad {
   text-align: left;
   cursor: pointer;
 }
-
 .sitem:hover b {
   text-decoration: underline;
 }
-
 .sitem.static {
   cursor: default;
 }
-
 .sitem.chip {
   background: var(--sf2);
   border: 1px solid var(--line);
@@ -1040,29 +955,24 @@ td input.bad {
   padding: 7px 12px;
   font-size: 14px;
 }
-
 .sitem.chip:hover {
   border-color: var(--teal);
 }
-
 .sitem b {
   color: var(--teal);
   font-weight: 700;
   white-space: nowrap;
 }
-
 .schedbar .snone {
   color: var(--mute);
 }
 
-/* ===== 10. เลือกช่วงเวลาเรียน ===== */
 .sessbar {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 10px;
   margin-bottom: 16px;
 }
-
 .sessbtn {
   display: flex;
   justify-content: space-between;
@@ -1078,32 +988,26 @@ td input.bad {
     border-color 0.15s,
     background 0.15s;
 }
-
 .sessbtn:hover {
   border-color: var(--teal);
 }
-
 .sessbtn[aria-pressed="true"] {
   background: var(--tealt);
   border-color: var(--teal);
 }
-
 .sessbtn small {
   display: block;
   color: var(--mute);
   font-size: 12px;
   line-height: 1.3;
 }
-
 .sessbtn b {
   font-size: 16px;
   font-variant-numeric: tabular-nums;
 }
-
 .sessbtn[aria-pressed="true"] b {
   color: var(--teal);
 }
-
 .sesscnt {
   background: var(--sf2);
   border: 1px solid var(--line);
@@ -1115,13 +1019,11 @@ td input.bad {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-
 .sessbtn[aria-pressed="true"] .sesscnt {
   background: var(--teal);
   border-color: var(--teal);
   color: var(--onc);
 }
-
 .sessmeta {
   display: flex;
   flex-wrap: wrap;
@@ -1130,27 +1032,21 @@ td input.bad {
   font-size: 12px;
   color: var(--mute);
 }
-
 .sbadge {
   font-weight: 700;
 }
-
 .sbadge.p {
   color: var(--grn);
 }
-
 .sbadge.l {
   color: var(--gold);
 }
-
 .sbadge.a {
   color: var(--red);
 }
-
 .sbadge.e {
   color: var(--teal);
 }
-
 .stoggle {
   background: var(--sf2);
   border: 1px solid var(--line);
@@ -1161,17 +1057,14 @@ td input.bad {
   cursor: pointer;
   white-space: nowrap;
 }
-
 .stoggle:hover {
   border-color: var(--teal);
   color: var(--teal);
 }
 
-/* ===== 11. Dialog ตารางเรียน ===== */
 dialog.tdlg {
   width: min(560px, 94vw);
 }
-
 .troombar {
   display: flex;
   align-items: flex-end;
@@ -1179,38 +1072,31 @@ dialog.tdlg {
   flex-wrap: wrap;
   margin-bottom: 12px;
 }
-
 .troombar .ghost {
   height: 42px;
   white-space: nowrap;
 }
-
 .tdelbtn {
   width: 42px;
   height: 42px;
 }
-
 .ttbl {
   min-width: 0;
 }
-
 .ttbl th:first-child,
 .ttbl td:first-child {
   width: 96px;
   white-space: nowrap;
 }
-
 .ttbl tr.today td {
   background: var(--tealt);
 }
-
 .ttbl td select {
   width: 100%;
   font-size: 16px;
   padding: 6px 10px;
 }
 
-/* ===== 12. แถบบันทึกด้านล่าง ===== */
 .foot {
   position: fixed;
   left: 0;
@@ -1228,15 +1114,12 @@ dialog.tdlg {
   gap: 12px;
   z-index: 5;
 }
-
 .foot .pri {
   flex-shrink: 0;
 }
-
 .foot span {
   color: var(--mute);
 }
-
 .pri {
   background: var(--teal);
   color: var(--onc);
@@ -1246,17 +1129,14 @@ dialog.tdlg {
   font-weight: 700;
   cursor: pointer;
 }
-
 .pri:hover:not(:disabled) {
   filter: brightness(1.1);
 }
-
 .pri:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
 
-/* ===== 13. Toast ===== */
 .toast {
   position: fixed;
   bottom: 84px;
@@ -1271,12 +1151,10 @@ dialog.tdlg {
   pointer-events: none;
   z-index: 9;
 }
-
 .toast.on {
   opacity: 1;
 }
 
-/* ===== 14. Dialog และ Form ===== */
 dialog {
   border: 1px solid var(--line);
   border-radius: 14px;
@@ -1288,11 +1166,9 @@ dialog {
   overflow-y: auto;
   padding: 22px;
 }
-
 dialog::backdrop {
   background: rgba(5, 9, 20, 0.6);
 }
-
 dialog textarea {
   width: 100%;
   height: 170px;
@@ -1305,7 +1181,6 @@ dialog textarea {
     14px/1.5 ui-monospace,
     monospace;
 }
-
 .dr {
   display: flex;
   gap: 8px;
@@ -1313,42 +1188,60 @@ dialog textarea {
   margin-top: 12px;
   align-items: center;
 }
-
 .formg {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px 12px;
 }
-
 .field {
   display: flex;
   flex-direction: column;
   gap: 4px;
   font-size: 14px;
 }
-
 .field.full {
   grid-column: 1 / -1;
 }
-
 .field span {
   color: var(--mute);
   font-weight: 600;
 }
-
 .field input,
 .field select {
   width: 100%;
   font-size: 16px;
 }
-
+.absg {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.absg label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.absg small {
+  color: var(--mute);
+  font-size: 12px;
+  text-align: center;
+  white-space: nowrap;
+}
+.absg input {
+  text-align: center;
+  padding: 6px;
+}
+@media (max-width: 560px) {
+  .absg {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
 .serr {
   color: var(--red);
   font-size: 14px;
   margin: 8px 0 0;
   min-height: 1.2em;
 }
-
 .danger {
   background: var(--redt);
   border: 1px solid var(--red);
@@ -1359,43 +1252,86 @@ dialog textarea {
   cursor: pointer;
   font-size: 14px;
 }
-
 .danger:hover {
   background: var(--red);
   color: #fff;
 }
 
-/* ===== 15. Responsive ===== */
 @media (max-width: 1000px) {
   .two,
   .charts {
     grid-template-columns: 1fr;
   }
 }
-
 @media (max-width: 800px) {
   .viz,
   .formg {
     grid-template-columns: 1fr;
   }
-
   .seg button {
     min-width: 0;
     padding: 6px 11px;
   }
-
   .row {
     grid-template-columns: 1fr;
   }
-
   .fbact {
     margin-left: 0;
   }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *,
+  *::before,
+  *::after {
     transition: none !important;
     animation: none !important;
   }
+}
+
+/* ปรับหน้าสรุปวันขาดให้พอดีจอ */
+#absence .abs table {
+  min-width: 920px;
+  width: 100%;
+  table-layout: fixed;
+}
+#absenceHead th,
+#absenceBody td {
+  font-size: 15px;
+  padding: 13px 10px;
+  line-height: 1.35;
+  vertical-align: middle;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#absenceHead th:first-child,
+#absenceBody td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  width: 250px;
+  text-align: left;
+  background: var(--sf);
+  box-shadow: 2px 0 0 var(--line);
+}
+#absenceHead th:first-child {
+  background: var(--sf2);
+  z-index: 3;
+}
+#absenceHead th:nth-child(n + 2),
+#absenceBody td:nth-child(n + 2) {
+  text-align: center;
+  white-space: nowrap;
+}
+#absenceBody tr.no-exam td:first-child,
+#absenceBody tr.out td:first-child {
+  background: var(--redt);
+}
+#absenceBody tr.warn td:first-child {
+  background: var(--goldt);
+}
+#absenceBody small {
+  font-size: 13px;
+  display: block;
+  margin-top: 2px;
+  color: var(--mute);
 }
