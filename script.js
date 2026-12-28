@@ -15,7 +15,10 @@ const SUBJECTS = [
 ];
 const SHORT_SUBJECTS = ["JavaScript", "SAD", "Robot", "Python", "SQL"];
 const TERM_DAYS = 40;
-const STORAGE_KEY = "sit-v6";
+const TERM_START_DATE = "2026-12-28";
+const TERM_WEEKS_PER_HALF = 7;
+const TERM_HALF_DAYS = TERM_WEEKS_PER_HALF * 7;
+const STORAGE_KEY = "sit-v6-term7";
 const PREFS_KEY = "sit-prefs";
 
 const DAY_NAMES = ["ອາທິດ", "ຈັນ", "ອັງຄານ", "ພຸດ", "ພະຫັດ", "ສຸກ", "ເສົາ"];
@@ -68,7 +71,8 @@ const SEED_STUDENTS = [
     year: "ປີ 3",
     major: "ວິທະຍາສາດຄອມພິວເຕີ",
     dept: "ພາກວິຊາຄອມພິວເຕີ",
-    absentBeforeBySub: [1, 0, 0, 0, 0],
+    absentBeforeMidBySub: [0, 0, 0, 0, 0],
+    absentBeforeFinalBySub: [0, 0, 0, 0, 0],
     scores: [
       [10, 30, 40],
       [8, 25, 33],
@@ -84,7 +88,8 @@ const SEED_STUDENTS = [
     year: "ປີ 3",
     major: "ວິທະຍາສາດຄອມພິວເຕີ",
     dept: "ພາກວິຊາຄອມພິວເຕີ",
-    absentBeforeBySub: [4, 2, 0, 0, 0],
+    absentBeforeMidBySub: [0, 0, 0, 0, 0],
+    absentBeforeFinalBySub: [0, 0, 0, 0, 0],
     scores: [
       [7, 20, 26],
       [6, 19, 25],
@@ -100,7 +105,8 @@ const SEED_STUDENTS = [
     year: "ປີ 3",
     major: "ວິທະຍາສາດຄອມພິວເຕີ",
     dept: "ພາກວິຊາຄອມພິວເຕີ",
-    absentBeforeBySub: [0, 1, 1, 0, 0],
+    absentBeforeMidBySub: [0, 0, 0, 0, 0],
+    absentBeforeFinalBySub: [0, 0, 0, 0, 0],
     scores: [
       [8, 24, 30],
       [9, 22, 32],
@@ -116,7 +122,8 @@ const SEED_STUDENTS = [
     year: "ປີ 3",
     major: "ວິທະຍາສາດຄອມພິວເຕີ",
     dept: "ພາກວິຊາຄອມພິວເຕີ",
-    absentBeforeBySub: [1, 4, 0, 3, 0],
+    absentBeforeMidBySub: [0, 0, 0, 0, 0],
+    absentBeforeFinalBySub: [0, 0, 0, 0, 0],
     scores: [
       [5, 15, 20],
       [6, 17, 22],
@@ -132,7 +139,8 @@ const SEED_STUDENTS = [
     year: "ປີ 3",
     major: "ວິທະຍາສາດຄອມພິວເຕີ",
     dept: "ພາກວິຊາຄອມພິວເຕີ",
-    absentBeforeBySub: [0, 0, 0, 0, 0],
+    absentBeforeMidBySub: [0, 0, 0, 0, 0],
+    absentBeforeFinalBySub: [0, 0, 0, 0, 0],
     scores: [
       [10, 29, 38],
       [10, 28, 37],
@@ -148,7 +156,8 @@ const SEED_STUDENTS = [
     year: "ປີ 3",
     major: "ວິທະຍາສາດຄອມພິວເຕີ",
     dept: "ພາກວິຊາຄອມພິວເຕີ",
-    absentBeforeBySub: [0, 3, 0, 0, 0],
+    absentBeforeMidBySub: [0, 0, 0, 0, 0],
+    absentBeforeFinalBySub: [0, 0, 0, 0, 0],
     scores: [
       [8, 22, 31],
       [7, 21, 29],
@@ -164,7 +173,8 @@ const SEED_STUDENTS = [
     year: "ປີ 3",
     major: "ວິທະຍາສາດຄອມພິວເຕີ",
     dept: "ພາກວິຊາຄອມພິວເຕີ",
-    absentBeforeBySub: [0, 0, 2, 5, 0],
+    absentBeforeMidBySub: [0, 0, 0, 0, 0],
+    absentBeforeFinalBySub: [0, 0, 0, 0, 0],
     scores: [
       [6, 18, 24],
       [5, 16, 21],
@@ -180,7 +190,8 @@ const SEED_STUDENTS = [
     year: "ປີ 3",
     major: "ວິທະຍາສາດຄອມພິວເຕີ",
     dept: "ພາກວິຊາຄອມພິວເຕີ",
-    absentBeforeBySub: [0, 0, 0, 1, 0],
+    absentBeforeMidBySub: [0, 0, 0, 0, 0],
+    absentBeforeFinalBySub: [0, 0, 0, 0, 0],
     scores: [
       [9, 25, 35],
       [9, 26, 34],
@@ -191,15 +202,25 @@ const SEED_STUDENTS = [
   },
 ];
 
+function toSubArray(raw, fallback) {
+  if (Array.isArray(raw))
+    return SUBJECTS.map((_, k) => Math.max(0, Number(raw[k]) || 0));
+  if (Array.isArray(fallback))
+    return SUBJECTS.map((_, k) => Math.max(0, Number(fallback[k]) || 0));
+  return SUBJECTS.map(() => 0);
+}
+
 function cloneStudents(list) {
   return list.map((s) => ({
     year: "",
     major: "",
     dept: "",
     ...s,
-    absentBeforeBySub: Array.isArray(s.absentBeforeBySub)
-      ? SUBJECTS.map((_, k) => Math.max(0, Number(s.absentBeforeBySub[k]) || 0))
-      : SUBJECTS.map(() => 0),
+    absentBeforeMidBySub: toSubArray(
+      s.absentBeforeMidBySub,
+      s.absentBeforeBySub,
+    ),
+    absentBeforeFinalBySub: toSubArray(s.absentBeforeFinalBySub),
     scores: Array.isArray(s.scores)
       ? SUBJECTS.map((_, k) =>
           Array.isArray(s.scores[k])
@@ -207,10 +228,6 @@ function cloneStudents(list) {
             : [0, 0, 0],
         )
       : SUBJECTS.map(() => [0, 0, 0]),
-    examLock: SUBJECTS.map((_, k) => {
-      const raw = Array.isArray(s.examLock) ? s.examLock[k] : null;
-      return { mid: Boolean(raw?.mid), final: Boolean(raw?.final) };
-    }),
   }));
 }
 
@@ -218,8 +235,9 @@ let students = cloneStudents(SEED_STUDENTS);
 let attendanceHistory = {};
 let SCHEDULE = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
 let goal = 85;
+let termStart = TERM_START_DATE;
 
-let currentDate = todayString();
+let currentDate = TERM_START_DATE;
 let currentSession = "s1";
 let subjectIndex = 0;
 let invalidInputs = 0;
@@ -244,9 +262,24 @@ const esc = (text) =>
       ],
   );
 
-function todayString() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function parseLocalDay(dateStr) {
+  const [y, m, d] = String(dateStr).split("-").map(Number);
+  return new Date(y || 2026, (m || 1) - 1, d || 1);
+}
+
+function termPeriodOf(dateStr = currentDate) {
+  const diffDays = Math.floor(
+    (parseLocalDay(dateStr) - parseLocalDay(termStart)) / 86400000,
+  );
+  if (diffDays < TERM_HALF_DAYS) return "mid";
+  return "final";
+}
+
+function termWeekOf(dateStr = currentDate) {
+  const diffDays = Math.floor(
+    (parseLocalDay(dateStr) - parseLocalDay(termStart)) / 86400000,
+  );
+  return Math.max(1, Math.floor(diffDays / 7) + 1);
 }
 
 function showToast(message) {
@@ -283,6 +316,8 @@ function loadData() {
       goal = clampPct(raw.goal) || 85;
       if (raw.schedule && typeof raw.schedule === "object")
         SCHEDULE = raw.schedule;
+      if (typeof raw.termStart === "string" && raw.termStart)
+        termStart = raw.termStart;
     }
   } catch (error) {
     showToast("ໂຫຼດຂໍ້ມູນເກົ່າບໍ່ສຳເລັດ");
@@ -302,7 +337,13 @@ function buildSnapshot() {
     if (Object.keys(cleanDay).length > 0) cleanHistory[date] = cleanDay;
   }
   attendanceHistory = cleanHistory;
-  return { students, history: cleanHistory, goal, schedule: SCHEDULE };
+  return {
+    students,
+    history: cleanHistory,
+    goal,
+    schedule: SCHEDULE,
+    termStart,
+  };
 }
 
 function saveData() {
@@ -342,44 +383,68 @@ function markChanged() {
 }
 
 const gradeOf = (total) => GRADES.find(([min]) => total >= min)[1];
-const absentBeforeSubOf = (student, k) =>
-  Array.isArray(student.absentBeforeBySub)
-    ? Math.max(0, Number(student.absentBeforeBySub[k]) || 0)
+const absentBeforeMidOf = (student, k) =>
+  Array.isArray(student.absentBeforeMidBySub)
+    ? Math.max(0, Number(student.absentBeforeMidBySub[k]) || 0)
     : 0;
+const absentBeforeFinalOf = (student, k) =>
+  Array.isArray(student.absentBeforeFinalBySub)
+    ? Math.max(0, Number(student.absentBeforeFinalBySub[k]) || 0)
+    : 0;
+const absentBeforeSubOf = (student, k) =>
+  absentBeforeMidOf(student, k) + absentBeforeFinalOf(student, k);
 const scheduledSubjectIndex = (room, date = currentDate) =>
-  SUBJECTS.indexOf(
-    (SCHEDULE[new Date(`${date}T00:00:00`).getDay()] || {})[room],
-  );
+  SUBJECTS.indexOf((SCHEDULE[parseLocalDay(date).getDay()] || {})[room]);
 
-function examLockOf(student, k) {
-  student.examLock ||= SUBJECTS.map(() => ({ mid: false, final: false }));
-  student.examLock[k] ||= { mid: false, final: false };
-  return student.examLock[k];
-}
-
-function subjectAbsent(student, k) {
-  let missed = 0;
+function subjectAbsentByPeriod(student, k) {
+  let mid = absentBeforeMidOf(student, k);
+  let final = absentBeforeFinalOf(student, k);
   for (const [date, day] of Object.entries(attendanceHistory)) {
     const entry = day[student.id];
     if (!entry || scheduledSubjectIndex(student.room, date) !== k) continue;
+    let missed = 0;
     for (const s of SESSIONS) if (entry[s.key] === "a") missed += 0.5;
+    if (termPeriodOf(date) === "mid") mid += missed;
+    else final += missed;
   }
-  return absentBeforeSubOf(student, k) + missed;
+  return { mid, final, total: mid + final };
 }
 
+function examLockOf(student, k) {
+  const p = subjectAbsentByPeriod(student, k);
+  return {
+    mid: p.mid >= ABSENCE_LIMIT,
+    final: p.final >= ABSENCE_LIMIT,
+  };
+}
+
+function subjectAbsent(student, k) {
+  return subjectAbsentByPeriod(student, k).total;
+}
+
+const isMidNoExam = (student, k) =>
+  subjectAbsentByPeriod(student, k).mid >= ABSENCE_LIMIT;
+const isFinalNoExam = (student, k) =>
+  subjectAbsentByPeriod(student, k).final >= ABSENCE_LIMIT;
 const isSubjectNoExam = (student, k) =>
-  subjectAbsent(student, k) >= ABSENCE_LIMIT;
-const noExamSubjects = (student) =>
-  SUBJECTS.map((_, k) => k).filter((k) => isSubjectNoExam(student, k));
+  isMidNoExam(student, k) || isFinalNoExam(student, k);
+
+function noExamSubjects(student) {
+  return SUBJECTS.map((_, k) => k).filter((k) => isSubjectNoExam(student, k));
+}
 const isNoExam = (student) => noExamSubjects(student).length > 0;
 const worstSubjectAbsent = (student) =>
   Math.max(...SUBJECTS.map((_, k) => subjectAbsent(student, k)));
-const noExamLabel = (student) => {
-  const list = noExamSubjects(student);
-  return list.length
-    ? `ໝົດສິດ: ${list.map((k) => SHORT_SUBJECTS[k]).join(", ")}`
-    : "";
-};
+
+function noExamLabel(student) {
+  const parts = [];
+  SUBJECTS.forEach((_, k) => {
+    const p = subjectAbsentByPeriod(student, k);
+    if (p.mid >= ABSENCE_LIMIT) parts.push(`${SHORT_SUBJECTS[k]} (ກາງ)`);
+    if (p.final >= ABSENCE_LIMIT) parts.push(`${SHORT_SUBJECTS[k]} (ທ້າຍ)`);
+  });
+  return parts.length ? `ໝົດສິດ: ${parts.join(", ")}` : "";
+}
 
 function totalAbsent(student) {
   let missed = 0;
@@ -388,22 +453,23 @@ function totalAbsent(student) {
     if (!entry) continue;
     for (const s of SESSIONS) if (entry[s.key] === "a") missed += 0.5;
   }
-  return (
-    (Array.isArray(student.absentBeforeBySub)
-      ? sum(student.absentBeforeBySub)
-      : 0) +
-    (Number(student.absentBefore) || 0) +
-    missed
+  const beforeSum = SUBJECTS.reduce(
+    (acc, _, k) => acc + absentBeforeSubOf(student, k),
+    0,
   );
+  return beforeSum + (Number(student.absentBefore) || 0) + missed;
 }
 
 const attendanceRate = (student) =>
   Math.max(0, ((TERM_DAYS - totalAbsent(student)) / TERM_DAYS) * 100);
-const subjectAttendanceRate = (student, k) =>
-  Math.max(
-    0,
-    ((ABSENCE_LIMIT - subjectAbsent(student, k)) / ABSENCE_LIMIT) * 100,
-  );
+
+function subjectAttendanceRate(student, k) {
+  const p = subjectAbsentByPeriod(student, k);
+  const activePeriod = termPeriodOf(currentDate);
+  const periodAbs = activePeriod === "mid" ? p.mid : p.final;
+  return Math.max(0, ((ABSENCE_LIMIT - periodAbs) / ABSENCE_LIMIT) * 100);
+}
+
 const attendancePoints = (student, k = subjectIndex) =>
   Math.round((subjectAttendanceRate(student, k) / 100) * ATTENDANCE_POINTS);
 
@@ -448,7 +514,7 @@ function setSessionStatus(
 function statsOf(student) {
   const count = { p: 0, l: 0, a: 0, e: 0 };
   const bySubject = SUBJECTS.map((_, k) => subjectAbsent(student, k));
-  for (const [date, day] of Object.entries(attendanceHistory)) {
+  for (const [, day] of Object.entries(attendanceHistory)) {
     const entry = day[student.id];
     if (!entry) continue;
     for (const { key } of SESSIONS) {
@@ -516,12 +582,16 @@ const studentMeta = (student) =>
 function renderPeriodOptions() {
   const bar = $("#schedBar");
   if (!bar) return;
-  const slot = SCHEDULE[new Date(`${currentDate}T00:00:00`).getDay()] || {};
+  const slot = SCHEDULE[parseLocalDay(currentDate).getDay()] || {};
   const selectedRoom = $("#fc").value;
   const rooms = selectedRoom ? [selectedRoom] : getAllRooms();
+  const halfLabel =
+    termPeriodOf(currentDate) === "mid"
+      ? "ຊ່ວງກາງພາກ (ອາທິດ 1–7)"
+      : "ຊ່ວງທ້າຍພາກ (ອາທິດ 8–14)";
+  const wk = termWeekOf(currentDate);
   if (!rooms.length) {
-    bar.innerHTML =
-      '<div class="schedbar-row"><span class="snone">ບໍ່ມີຮຽນ</span></div>';
+    bar.innerHTML = `<div class="schedbar-row"><span class="snone">ບໍ່ມີຮຽນ · ${halfLabel} (ອາທິດ ${wk})</span></div>`;
     return;
   }
   const itemHtml = (room, isChip = false) => {
@@ -531,12 +601,12 @@ function renderPeriodOptions() {
       : `<button type="button" class="sitem${isChip ? " chip" : ""}" data-room="${esc(room)}">${body}</button>`;
   };
   if (selectedRoom || rooms.length <= 2) {
-    bar.innerHTML = `<div class="schedbar-row">${rooms.map((r) => itemHtml(r)).join("")}</div>`;
+    bar.innerHTML = `<div class="schedbar-row"><span class="snone">${halfLabel} · ອາທິດ ${wk}</span>${rooms.map((r) => itemHtml(r)).join("")}</div>`;
     return;
   }
   const activeCount = rooms.filter((r) => Boolean(slot[r])).length;
   bar.innerHTML =
-    `<div class="schedbar-head"><span>📅 ມື້ນີ້ມີຮຽນ <b>${activeCount} / ${rooms.length}</b> ຫ້ອງ</span><button type="button" class="stoggle" id="stoggle" aria-expanded="${schedExpanded}">${schedExpanded ? "ເຊື່ອງ ▴" : "ເບິ່ງທັງໝົດ ▾"}</button></div>` +
+    `<div class="schedbar-head"><span>📅 ${halfLabel} (ອາທິດ ${wk}) · ມື້ນີ້ມີຮຽນ <b>${activeCount} / ${rooms.length}</b> ຫ້ອງ</span><button type="button" class="stoggle" id="stoggle" aria-expanded="${schedExpanded}">${schedExpanded ? "ເຊື່ອງ ▴" : "ເບິ່ງທັງໝົດ ▾"}</button></div>` +
     (schedExpanded
       ? `<div class="schedbar-list">${rooms.map((r) => itemHtml(r, true)).join("")}</div>`
       : "");
@@ -582,7 +652,7 @@ function renderRoomSelect(activeRoom) {
 }
 
 function renderScheduleRows(room) {
-  const activeDay = new Date(`${currentDate}T00:00:00`).getDay();
+  const activeDay = parseLocalDay(currentDate).getDay();
   $("#tbody").innerHTML = [1, 2, 3, 4, 5, 6, 0]
     .map((day) => {
       const current = (scheduleDraft[day] || {})[room] || "";
@@ -656,8 +726,13 @@ $("#tsave").onclick = () => {
 
 function attendanceRow(student) {
   const todayK = scheduledSubjectIndex(student.room, currentDate);
-  const checkAbs =
-    todayK >= 0 ? subjectAbsent(student, todayK) : worstSubjectAbsent(student);
+  const period = termPeriodOf(currentDate);
+  const p = todayK >= 0 ? subjectAbsentByPeriod(student, todayK) : null;
+  const checkAbs = p
+    ? period === "mid"
+      ? p.mid
+      : p.final
+    : worstSubjectAbsent(student);
   const totalAbs = totalAbsent(student);
   const level =
     checkAbs >= ABSENCE_LIMIT
@@ -665,11 +740,12 @@ function attendanceRow(student) {
       : checkAbs >= ABSENCE_WARNING
         ? "warn"
         : "";
+  const pText = period === "mid" ? "ກາງ" : "ທ້າຍ";
   const tag =
     level === "out"
-      ? `<span class="tg">${todayK >= 0 ? `ໝົດສິດ: ${SHORT_SUBJECTS[todayK]}` : noExamLabel(student)}</span>`
+      ? `<span class="tg">${todayK >= 0 ? `ໝົດສິດ ${pText}: ${SHORT_SUBJECTS[todayK]}` : noExamLabel(student)}</span>`
       : level === "warn"
-        ? `<span class="tg warn">${todayK >= 0 ? `ໃກ້ໝົດສິດ: ${SHORT_SUBJECTS[todayK]}` : "ໃກ້ໝົດສິດສອບ"}</span>`
+        ? `<span class="tg warn">${todayK >= 0 ? `ໃກ້ໝົດສິດ ${pText}: ${SHORT_SUBJECTS[todayK]}` : "ໃກ້ໝົດສິດສອບ"}</span>`
         : "";
   const buttons = STATUSES.map(
     (s) =>
@@ -680,7 +756,7 @@ function attendanceRow(student) {
     const meta = STATUSES.find((item) => item.key === st);
     return `<span class="sbadge ${meta ? meta.key : ""}">${s.label}: ${meta ? meta.short : "—"}</span>`;
   }).join("");
-  return `<div class="row ${level}"><div class="nm"><b>${esc(student.name)}${tag}</b><small>${studentMeta(student)}</small><div class="pg ${level}"><i style="width:${clampPct((checkAbs / ABSENCE_LIMIT) * 100)}%"></i></div><small>ຂາດ ${mask(fmtDays(checkAbs))}/${ABSENCE_LIMIT} ວັນ · ລວມ ${mask(fmtDays(totalAbs))} ວັນ</small><div class="sessmeta">${sessSummary}</div></div><div class="rowact"><div class="seg">${buttons}</div><div class="iconbtns"><button type="button" class="iconbtn" data-act="edit" data-id="${esc(student.id)}">✏️</button><button type="button" class="iconbtn del" data-act="del" data-id="${esc(student.id)}">🗑</button></div></div></div>`;
+  return `<div class="row ${level}"><div class="nm"><b>${esc(student.name)}${tag}</b><small>${studentMeta(student)}</small><div class="pg ${level}"><i style="width:${clampPct((checkAbs / ABSENCE_LIMIT) * 100)}%"></i></div><small>ຂາດ${pText} ${mask(fmtDays(checkAbs))}/${ABSENCE_LIMIT} ວັນ · ລວມ ${mask(fmtDays(totalAbs))} ວັນ</small><div class="sessmeta">${sessSummary}</div></div><div class="rowact"><div class="seg">${buttons}</div><div class="iconbtns"><button type="button" class="iconbtn" data-act="edit" data-id="${esc(student.id)}">✏️</button><button type="button" class="iconbtn del" data-act="del" data-id="${esc(student.id)}">🗑</button></div></div></div>`;
 }
 
 function renderSessionBar(visible) {
@@ -745,14 +821,10 @@ $("#allp").onclick = () => {
 };
 
 function showDate() {
-  $("#adate").textContent = new Date(
-    `${currentDate}T00:00:00`,
-  ).toLocaleDateString("lo-LA", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
+  $("#adate").textContent = parseLocalDay(currentDate).toLocaleDateString(
+    "lo-LA",
+    { weekday: "long", day: "numeric", month: "long", year: "numeric" },
+  );
   renderPeriodOptions();
 }
 $("#dsel").onchange = (e) => {
@@ -868,14 +940,31 @@ $("#hide").onclick = () => {
 };
 
 function scoreRow(student) {
-  const subAbs = subjectAbsent(student, subjectIndex);
-  const absFlag = isSubjectNoExam(student, subjectIndex);
-  const warnExam = !absFlag && subAbs >= ABSENCE_WARNING;
+  const p = subjectAbsentByPeriod(student, subjectIndex);
   const lock = examLockOf(student, subjectIndex);
   const attRate = attendanceRate(student);
   const attPts = attendancePoints(student, subjectIndex);
   const total = totalScore(student);
   const grade = subjectGrade(student, subjectIndex);
+
+  const badges = [];
+  if (lock.mid)
+    badges.push(
+      `<span class="tg">ໝົດສິດກາງ (${fmtDays(p.mid)}/${ABSENCE_LIMIT})</span>`,
+    );
+  else if (p.mid >= ABSENCE_WARNING)
+    badges.push(
+      `<span class="tg warn">ໃກ້ໝົດສິດກາງ (${fmtDays(p.mid)}/${ABSENCE_LIMIT})</span>`,
+    );
+  if (lock.final)
+    badges.push(
+      `<span class="tg">ໝົດສິດທ້າຍ (${fmtDays(p.final)}/${ABSENCE_LIMIT})</span>`,
+    );
+  else if (p.final >= ABSENCE_WARNING)
+    badges.push(
+      `<span class="tg warn">ໃກ້ໝົດສິດທ້າຍ (${fmtDays(p.final)}/${ABSENCE_LIMIT})</span>`,
+    );
+  const badgeHtml = badges.join(" ");
 
   const scoreFields = [
     { k: 0, value: student.scores[subjectIndex][0], locked: false },
@@ -885,18 +974,13 @@ function scoreRow(student) {
   const renderField = ({ k, value, locked }) =>
     `<td><input type="${locked || prefs.hide ? "text" : "number"}" inputmode="decimal" min="0" max="${MAX_SCORES[k]}" value="${esc(locked ? "-" : prefs.hide ? "######" : value)}" data-id="${esc(student.id)}" data-k="${k}" ${locked ? "disabled" : ""} /></td>`;
 
-  const badgeHtml = absFlag
-    ? `<span class="tg">ໝົດສິດ (${fmtDays(subAbs)}/${ABSENCE_LIMIT})</span>`
-    : warnExam
-      ? `<span class="tg warn">ໃກ້ໝົດສິດ (${fmtDays(subAbs)}/${ABSENCE_LIMIT})</span>`
-      : "";
+  const lockedLabels = [];
+  if (lock.mid) lockedLabels.push("🔒 ກາງ");
+  if (lock.final) lockedLabels.push("🔒 ທ້າຍ");
+  const lockHtml = `<td>${lockedLabels.length ? `<span class="tg">${lockedLabels.join(" · ")}</span>` : '<span style="color:var(--mute)">—</span>'}</td>`;
 
-  const lockHtml = `<td><div class="lockbtns">
-    <button type="button" class="lockbtn${lock.mid ? " on" : ""}" data-lock="mid" data-id="${esc(student.id)}" title="ສະຫຼັບສິດສອບກາງພາກ">${lock.mid ? "🔒 ກາງ" : "ກາງ"}</button>
-    <button type="button" class="lockbtn${lock.final ? " on" : ""}" data-lock="final" data-id="${esc(student.id)}" title="ສະຫຼັບສິດສອບທ້າຍພາກ">${lock.final ? "🔒 ທ້າຍ" : "ທ້າຍ"}</button>
-  </div></td>`;
-
-  return `<tr class="${lock.mid || lock.final ? "no-exam" : ""}">
+  const rowClass = lock.mid || lock.final ? "no-exam" : "";
+  return `<tr class="${rowClass}">
     <td><b>${esc(student.name)}</b>${badgeHtml}<br><small style="color:var(--mute)">${studentMeta(student)}</small></td>
     ${renderField(scoreFields[0])}
     <td><b>${mask(attPts)}</b> / ${ATTENDANCE_POINTS}<br><small style="color:var(--mute)">ເຂົ້າຮຽນ ${mask(Math.round(attRate) + "%")}</small></td>
@@ -1001,30 +1085,10 @@ $("#gbody").addEventListener("input", (e) => {
 $("#gbody").addEventListener("change", () => {
   if (invalidInputs === 0) renderGrades();
 });
-$("#gbody").addEventListener("click", (e) => {
-  const btn = e.target.closest("button[data-lock]");
-  if (!btn) return;
-  const student = students.find((s) => s.id === btn.dataset.id);
-  if (!student) return;
-  const lock = examLockOf(student, subjectIndex);
-  const field = btn.dataset.lock;
-  lock[field] = !lock[field];
-  renderGrades();
-  markChanged();
-});
 $("#gsub").onchange = (e) => {
   subjectIndex = Number(e.target.value) || 0;
   renderGrades();
 };
-$("#unlockSub")?.addEventListener("click", () => {
-  const visible = getVisibleStudents();
-  visible.forEach((s) => {
-    s.examLock[subjectIndex] = { mid: false, final: false };
-  });
-  renderGrades();
-  markChanged();
-  showToast(`ປົດລັອກ ${SHORT_SUBJECTS[subjectIndex]} ແລ້ວ`);
-});
 
 function renderSummary() {
   const visible = getVisibleStudents();
@@ -1134,8 +1198,13 @@ function openStudentDialog(student = null) {
   $("#sYear").value = student ? student.year || "" : "ປີ 3";
   $("#sMajor").value = student ? student.major || "" : "ວິທະຍາສາດຄອມພິວເຕີ";
   $("#sDept").value = student ? student.dept || "" : "ພາກວິຊາຄອມພິວເຕີ";
-  for (let k = 0; k < SUBJECTS.length; k++)
-    $(`#sAbs${k}`).value = student ? absentBeforeSubOf(student, k) : 0;
+  for (let k = 0; k < SUBJECTS.length; k++) {
+    const midInput = $(`#sAbsMid${k}`) || $(`#sAbs${k}`);
+    const finInput = $(`#sAbsFin${k}`);
+    if (midInput) midInput.value = student ? absentBeforeMidOf(student, k) : 0;
+    if (finInput)
+      finInput.value = student ? absentBeforeFinalOf(student, k) : 0;
+  }
   $("#serr").textContent = "";
   $("#sdel").hidden = !student;
   $("#sdlg").showModal();
@@ -1172,6 +1241,13 @@ $("#sform").onsubmit = (e) => {
     $("#serr").textContent = "ລະຫັດຊ້ຳ";
     return;
   }
+  const absentBeforeMidBySub = SUBJECTS.map((_, k) => {
+    const el = $(`#sAbsMid${k}`) || $(`#sAbs${k}`);
+    return Math.max(0, Number(el?.value) || 0);
+  });
+  const absentBeforeFinalBySub = SUBJECTS.map((_, k) =>
+    Math.max(0, Number($(`#sAbsFin${k}`)?.value) || 0),
+  );
   const payload = {
     name,
     id,
@@ -1179,21 +1255,15 @@ $("#sform").onsubmit = (e) => {
     year: $("#sYear").value,
     major: $("#sMajor").value.trim(),
     dept: $("#sDept").value.trim(),
-    absentBeforeBySub: SUBJECTS.map((_, k) =>
-      Math.max(0, Number($(`#sAbs${k}`).value) || 0),
-    ),
+    absentBeforeMidBySub,
+    absentBeforeFinalBySub,
   };
   if (editingStudentId)
     Object.assign(
       students.find((s) => s.id === editingStudentId) || {},
       payload,
     );
-  else
-    students.push({
-      ...payload,
-      scores: SUBJECTS.map(() => [0, 0, 0]),
-      examLock: SUBJECTS.map(() => ({ mid: false, final: false })),
-    });
+  else students.push({ ...payload, scores: SUBJECTS.map(() => [0, 0, 0]) });
   $("#sdlg").close();
   fillRoomFilter();
   renderAll();
@@ -1285,12 +1355,22 @@ $("#csvExport").onclick = () => {
     return showToast("ສົ່ງອອກວັນຂາດ CSV ແລ້ວ");
   }
   const rows = [
-    ["name", "id", "room", "absent_before_total", "year", "major", "dept"],
+    [
+      "name",
+      "id",
+      "room",
+      "absent_before_mid",
+      "absent_before_final",
+      "year",
+      "major",
+      "dept",
+    ],
     ...students.map((s) => [
       s.name,
       s.id,
       s.room,
-      sum(s.absentBeforeBySub || []),
+      sum(s.absentBeforeMidBySub || []),
+      sum(s.absentBeforeFinalBySub || []),
       s.year || "",
       s.major || "",
       s.dept || "",
@@ -1332,12 +1412,14 @@ $("#imp").onclick = () => {
       name,
       id,
       room = "BCSP5B",
-      abs = "0",
+      absMid = "0",
+      absFin = "0",
       year = "",
       major = "",
       dept = "",
     ] = cols;
-    const absentBeforeBySub = [Number(abs) || 0, 0, 0, 0, 0];
+    const absentBeforeMidBySub = [Number(absMid) || 0, 0, 0, 0, 0];
+    const absentBeforeFinalBySub = [Number(absFin) || 0, 0, 0, 0, 0];
     const existing = students.find((s) => s.id === id);
     if (existing)
       Object.assign(existing, {
@@ -1346,7 +1428,8 @@ $("#imp").onclick = () => {
         year,
         major,
         dept,
-        absentBeforeBySub,
+        absentBeforeMidBySub,
+        absentBeforeFinalBySub,
       });
     else {
       students.push({
@@ -1356,9 +1439,9 @@ $("#imp").onclick = () => {
         year,
         major,
         dept,
-        absentBeforeBySub,
+        absentBeforeMidBySub,
+        absentBeforeFinalBySub,
         scores: SUBJECTS.map(() => [0, 0, 0]),
-        examLock: SUBJECTS.map(() => ({ mid: false, final: false })),
       });
       added++;
     }

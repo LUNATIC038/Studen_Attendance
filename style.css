@@ -1397,3 +1397,10 @@ dialog textarea {
     margin-left: 5px;
   }
 }
+/* ซ่อนปุ่ม 🔓 ປິດລັອກວິຊານີ້ เฉพาะจุด */
+#grades .pick button,
+#grades .pick .ghost,
+#grades button[id*="lock"],
+#grades button[data-act*="lock"] {
+  display: none;
+}
