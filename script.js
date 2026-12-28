@@ -417,8 +417,6 @@ function subjectTotal(student, k) {
 }
 
 function subjectGrade(student, k) {
-  const lock = examLockOf(student, k);
-  if (lock.mid || lock.final) return "F";
   return gradeOf(subjectTotal(student, k));
 }
 
