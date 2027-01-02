@@ -39,11 +39,8 @@ const DEFAULT_SCHEDULE = {
 
 const STATUSES = [
   { key: "p", short: "ມາ", label: "ມາຮຽນ", color: "--grn" },
-  { key: "l", short: "ຊ້າ", label: "ມາຊ້າ", color: "--gold" },
   { key: "a", short: "ຂາດ", label: "ຂາດຮຽນ", color: "--red" },
-  { key: "e", short: "ລາ", label: "ລາ", color: "--teal" },
 ];
-
 const GRADES = [
   [80, "A"],
   [70, "B"],
@@ -237,7 +234,7 @@ let SCHEDULE = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
 let goal = 85;
 let termStart = TERM_START_DATE;
 
-let currentDate = TERM_START_DATE;
+let currentDate = new Date().toLocaleDateString("en-CA");
 let currentSession = "s1";
 let subjectIndex = 0;
 let invalidInputs = 0;
@@ -298,13 +295,26 @@ function normalizeHistoryMap(rawHistory) {
     out[date] = {};
     for (const id of Object.keys(day)) {
       const entry = day[id];
-      out[date][id] =
+      const record =
         typeof entry === "string"
           ? { s1: entry, s2: entry }
           : { ...(entry || {}) };
+      for (const key of Object.keys(record))
+        if (record[key] === "l" || record[key] === "e") record[key] = "p";
+      out[date][id] = record;
     }
   }
   return out;
+}
+
+function stampSubjects() {
+  for (const [date, day] of Object.entries(attendanceHistory))
+    for (const [id, entry] of Object.entries(day)) {
+      const s = students.find((x) => x.id === id);
+      if (!s || entry.k !== undefined) continue;
+      const k = scheduledSubjectIndex(s.room, date);
+      if (k >= 0) entry.k = k;
+    }
 }
 
 function loadData() {
@@ -401,7 +411,8 @@ function subjectAbsentByPeriod(student, k) {
   let final = absentBeforeFinalOf(student, k);
   for (const [date, day] of Object.entries(attendanceHistory)) {
     const entry = day[student.id];
-    if (!entry || scheduledSubjectIndex(student.room, date) !== k) continue;
+    if (!entry || (entry.k ?? scheduledSubjectIndex(student.room, date)) !== k)
+      continue;
     let missed = 0;
     for (const s of SESSIONS) if (entry[s.key] === "a") missed += 0.5;
     if (termPeriodOf(date) === "mid") mid += missed;
@@ -507,8 +518,9 @@ function setSessionStatus(
   const entry = { ...(day[studentId] || {}) };
   if (!status) delete entry[sess];
   else entry[sess] = status;
-  if (Object.keys(entry).length === 0) delete day[studentId];
+  if (Object.keys(entry).every((key) => key === "k")) delete day[studentId];
   else day[studentId] = entry;
+  stampSubjects();
 }
 
 function statsOf(student) {
@@ -714,6 +726,7 @@ $("#tcl").onclick = () => {
   $("#tdlg").close();
 };
 $("#tsave").onclick = () => {
+  stampSubjects();
   if (scheduleDraft) SCHEDULE = scheduleDraft;
   scheduleDraft = null;
   fillRoomFilter();
@@ -886,7 +899,7 @@ function renderDashboard() {
     )
     .join("");
   $("#viz").innerHTML =
-    `<div class="vbox"><h3>ຄະແນນສະເລ່ຍແຕ່ລະວິຊາ</h3><div class="bars">${bars}</div></div><div class="vbox"><h3>ສັດສ່ວນການເຂົ້າຮຽນ</h3><div class="donut" style="--p:${safeRate.toFixed(1)}"><b>${mask(Math.round(safeRate) + "%")}</b></div><div class="leg"><span><i style="background:var(--grn)"></i>ມາຮຽນ</span><span><i style="background:var(--red)"></i>ຂາດ/ລາ</span></div></div>`;
+    `<div class="vbox"><h3>ຄະແນນສະເລ່ຍແຕ່ລະວິຊາ</h3><div class="bars">${bars}</div></div><div class="vbox"><h3>ສັດສ່ວນການເຂົ້າຮຽນ</h3><div class="donut" style="--p:${safeRate.toFixed(1)}"><b>${mask(Math.round(safeRate) + "%")}</b></div><div class="leg"><span><i style="background:var(--grn)"></i>ມາຮຽນ</span><span><i style="background:var(--red)"></i>ຂາດ</span></div></div>`;
   $("#recent").innerHTML = [...list]
     .sort((a, b) => attendanceRate(a) - attendanceRate(b))
     .slice(0, 6)
@@ -1245,9 +1258,18 @@ $("#sform").onsubmit = (e) => {
     const el = $(`#sAbsMid${k}`) || $(`#sAbs${k}`);
     return Math.max(0, Number(el?.value) || 0);
   });
-  const absentBeforeFinalBySub = SUBJECTS.map((_, k) =>
-    Math.max(0, Number($(`#sAbsFin${k}`)?.value) || 0),
-  );
+  const old = students.find((s) => s.id === editingStudentId);
+  const absentBeforeFinalBySub = SUBJECTS.map((_, k) => {
+    const el = $(`#sAbsFin${k}`);
+    if (el) return Math.max(0, Number(el.value) || 0);
+    return old ? absentBeforeFinalOf(old, k) : 0;
+  });
+  if (old && old.id !== id)
+    for (const day of Object.values(attendanceHistory))
+      if (day[old.id]) {
+        day[id] = day[old.id];
+        delete day[old.id];
+      }
   const payload = {
     name,
     id,
@@ -1369,8 +1391,8 @@ $("#csvExport").onclick = () => {
       s.name,
       s.id,
       s.room,
-      sum(s.absentBeforeMidBySub || []),
-      sum(s.absentBeforeFinalBySub || []),
+      (s.absentBeforeMidBySub || []).join(";"),
+      (s.absentBeforeFinalBySub || []).join(";"),
       s.year || "",
       s.major || "",
       s.dept || "",
@@ -1418,9 +1440,17 @@ $("#imp").onclick = () => {
       major = "",
       dept = "",
     ] = cols;
-    const absentBeforeMidBySub = [Number(absMid) || 0, 0, 0, 0, 0];
-    const absentBeforeFinalBySub = [Number(absFin) || 0, 0, 0, 0, 0];
     const existing = students.find((s) => s.id === id);
+    const parse = (v, prev) => {
+      const p = v.split(";").map((n) => Math.max(0, Number(n) || 0));
+      if (p.length === SUBJECTS.length) return p;
+      return prev ? prev.slice() : [p[0], 0, 0, 0, 0];
+    };
+    const absentBeforeMidBySub = parse(absMid, existing?.absentBeforeMidBySub);
+    const absentBeforeFinalBySub = parse(
+      absFin,
+      existing?.absentBeforeFinalBySub,
+    );
     if (existing)
       Object.assign(existing, {
         name,
@@ -1530,6 +1560,7 @@ window.addEventListener("beforeunload", (e) => {
 
 loadPrefs();
 loadData();
+stampSubjects();
 fillRoomFilter();
 $("#dsel").value = currentDate;
 showDate();
